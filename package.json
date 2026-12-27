@@ -1,6 +1,6 @@
 {
   "name": "lume-markdown",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Editor de Markdown para Windows com prévia integrada",
   "private": true,
   "type": "module",

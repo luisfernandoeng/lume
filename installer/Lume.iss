@@ -3,7 +3,7 @@
   #define BinDir "..\publicar"
 #endif
 #ifndef AppVersionNumber
-  #define AppVersionNumber "0.4.1"
+  #define AppVersionNumber "0.4.2"
 #endif
 #define FileStem "Lume-" + AppVersionNumber + "-Setup-x64"
 #define ProgID "Lume.Markdown"

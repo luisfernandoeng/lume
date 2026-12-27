@@ -4,7 +4,7 @@
 param(
     [Parameter(Mandatory)][string]$Instalador,
     [Parameter(Mandatory)][string]$Binarios,
-    [string]$Versao = '0.4.1',
+    [string]$Versao = '0.4.2',
     [string]$Manifesto
 )
 $ErrorActionPreference = 'Stop'
