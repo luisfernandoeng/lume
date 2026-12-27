@@ -1,6 +1,7 @@
 use crate::{
+    context,
     documents::{read, Pending, MAX, REPARSE},
-    AppResult,
+    AppError, AppResult, Transient,
 };
 use serde_json::{json, Value};
 use std::{
@@ -78,7 +79,7 @@ impl History {
 
     pub fn writer(root: &Path, note: &Path) -> AppResult<Self> {
         Self::open(root, note, true)
-            .map_err(|e| format!("Não foi possível proteger a versão anterior. {e}"))?
+            .map_err(|e| context("Não foi possível proteger a versão anterior.", e))?
             .ok_or_else(|| "Histórico indisponível.".into())
     }
 
@@ -109,11 +110,11 @@ impl History {
         if write {
             options.write(true).share_mode(1); // FILE_SHARE_READ
         }
-        let guard = options.open(source).map_err(|e| {
+        let guard = options.open(source).map_err(|e| -> AppError {
             if matches!(e.raw_os_error(), Some(32 | 33)) {
-                "O arquivo está em uso por outra janela.".to_string()
+                Transient("O arquivo está em uso por outra janela.".into()).into()
             } else {
-                e.to_string()
+                e.into()
             }
         })?;
         let meta = guard.metadata()?;
@@ -136,7 +137,7 @@ impl History {
 
     pub fn snapshot(&self, original: &str, restore: bool) -> AppResult<()> {
         self.record(original, restore, local_time())
-            .map_err(|e| format!("Não foi possível guardar a versão anterior. {e}").into())
+            .map_err(|e| context("Não foi possível guardar a versão anterior.", e))
     }
 
     fn record(&self, original: &str, restore: bool, time: SYSTEMTIME) -> AppResult<()> {
@@ -294,7 +295,8 @@ mod tests {
         second.open(&path)?;
         assert_eq!(first.history()?, json!([]));
         let guard = History::writer(&root, &path)?;
-        assert!(second.autosave("concorrente").is_err());
+        let busy = second.autosave("concorrente").unwrap_err();
+        assert!(crate::is_transient(&busy), "{busy}");
         assert_eq!(fs::read_to_string(&path)?, "antes");
         drop(guard);
         first.autosave("durante")?;

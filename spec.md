@@ -1,6 +1,6 @@
 # Spec: correções de salvamento, rascunho e exportação (Lume 0.4.0)
 
-Status: **aguardando aprovação**. Nenhum código foi alterado.
+Status: **aprovada em 27/12/2026**.
 
 ## Objetivo
 

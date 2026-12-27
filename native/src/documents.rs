@@ -1,4 +1,4 @@
-use crate::{history::History, AppResult};
+use crate::{history::History, AppError, AppResult, Transient};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 use std::{
@@ -106,9 +106,15 @@ const CONFLICT: &str = "O arquivo foi removido ou alterado fora do Lume. Use Sal
 
 // Keep this handle alive through ReplaceFileW or the pre-restore snapshot.
 fn lock_original(path: &Path, original: &str) -> AppResult<File> {
-    let mut file = File::open(path).map_err(|_| CONFLICT)?;
+    let mut file = File::open(path).map_err(|e| -> AppError {
+        if e.kind() == std::io::ErrorKind::NotFound {
+            CONFLICT.into()
+        } else {
+            Transient("O arquivo está em uso por outro programa.".into()).into()
+        }
+    })?;
     file.try_lock()
-        .map_err(|_| "O arquivo está em uso por outra janela.")?;
+        .map_err(|_| Transient("O arquivo está em uso por outra janela.".into()))?;
     let mut previous = Vec::new();
     (&mut file)
         .take(MAX as u64 + 1)
@@ -493,6 +499,32 @@ mod tests {
         assert!(doc.save(&path, "outro").is_err());
         assert_eq!(fs::read_to_string(&path)?, "alterado");
         fs::remove_file(&path)?;
+        Ok(())
+    }
+
+    #[test]
+    fn busy_file_can_be_retried_but_conflict_cannot() -> AppResult<()> {
+        use crate::is_transient;
+        use std::os::windows::fs::OpenOptionsExt;
+        let tmp = crate::history::Scratch::new();
+        let path = tmp.0.join("nota.md");
+        fs::write(&path, "antes")?;
+        let mut doc = Documents::default();
+        doc.open(&path)?;
+        // FILE_SHARE_NONE blocks reading. FILE_SHARE_READ only blocks the replacement.
+        for share in [0, 1] {
+            let busy = File::options().read(true).share_mode(share).open(&path)?;
+            let error = doc.autosave("depois").unwrap_err();
+            assert!(is_transient(&error), "{share}: {error}");
+            drop(busy);
+            assert_eq!(fs::read_to_string(&path)?, "antes");
+        }
+        doc.autosave("depois")?;
+        assert_eq!(fs::read_to_string(&path)?, "depois");
+        fs::write(&path, "alterado fora")?;
+        assert!(!is_transient(&doc.autosave("outro").unwrap_err()));
+        fs::remove_file(&path)?;
+        assert!(!is_transient(&doc.autosave("outro").unwrap_err()));
         Ok(())
     }
 

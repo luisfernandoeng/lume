@@ -24,7 +24,31 @@ use windows::{
     },
 };
 
-type AppResult<T> = Result<T, Box<dyn std::error::Error>>;
+type AppError = Box<dyn std::error::Error>;
+type AppResult<T> = Result<T, AppError>;
+
+/// A failure worth repeating, such as a file held for a moment by another program.
+/// Plain text errors are definitive and pause autosave.
+#[derive(Debug)]
+struct Transient(String);
+impl std::fmt::Display for Transient {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+impl std::error::Error for Transient {}
+fn is_transient(e: &AppError) -> bool {
+    e.is::<Transient>() || e.is::<std::io::Error>() || e.is::<windows::core::Error>()
+}
+/// Add context without losing whether the failure can be repeated.
+fn context(prefix: &str, e: AppError) -> AppError {
+    let text = format!("{prefix} {e}");
+    if is_transient(&e) {
+        Box::new(Transient(text))
+    } else {
+        text.into()
+    }
+}
 thread_local! {
     static CONTROL:RefCell<Option<ICoreWebView2Controller>>=const{RefCell::new(None)};
     static CLOSING:Cell<bool>=const{Cell::new(false)};
@@ -328,7 +352,9 @@ impl Editor {
             }
             self.emit(match response {
                 Ok(value) => json!({"id":id,"ok":true,"value":value}),
-                Err(e) => json!({"id":id,"ok":false,"error":e.to_string()}),
+                Err(e) => {
+                    json!({"id":id,"ok":false,"error":e.to_string(),"retry":is_transient(&e)})
+                }
             })?
         }
         Ok(())
