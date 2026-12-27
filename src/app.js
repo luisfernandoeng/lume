@@ -34,7 +34,8 @@ let toolsVisible=setting('showTools','false')==='true'
 let source=false, focus=false, activeTab='files', folder=null, currentRelative=null
 let chromeColors, chromeTheme
 let view, file, saved, resolveImage, dirty=false, busy=false, isGuide=false
-let session=false, saveError='', closePending=false, closing=false, cursorTimer, leaving
+// saveError is the visible message. savePaused stops autosave after a definitive failure.
+let session=false, saveError='', savePaused=false, closePending=false, closing=false, cursorTimer, leaving
 const autosave=new Autosave(writeChanges,reportFailure)
 const transitions=new Set(['new','open','openRelative','guide','close','save','saveAs','follow','graph','history'])
 let headers=[], outlineTimer, countTimer, lastActive
@@ -96,7 +97,7 @@ function appearance() {
 
 function status() {
   dirty=hasPendingCell()||!view.state.doc.eq(saved)
-  if(!dirty) saveError=''
+  if(!dirty) clearFailure()
   const draft=!file.path && !isGuide && view.state.doc.length>0
   const detail=saveError || (dirty?'Alterações pendentes':draft?'Rascunho local · Ctrl+S para escolher um arquivo':file.path?'Salvamento automático ativo':'')
   const title=(dirty?'• ':'')+file.name+' — Lume'
@@ -212,7 +213,7 @@ function changed(u) {
       saved=EditorState.create().doc
     }
     if(!dirty || view.state.doc.length===saved.length) status()
-    if(!saveError) autosave.schedule()
+    if(!savePaused) autosave.schedule()
     clearTimeout(countTimer)
     countTimer=setTimeout(()=>{updateCount();syncActive();refreshConnections()},320)
   } else if(u.selectionSet && session && !isGuide) {
@@ -232,7 +233,7 @@ function load(doc,relative=null,cursor=0) {
   autosave.cancel()
   clearTimeout(cursorTimer)
   leaving=null
-  saveError=''
+  clearFailure()
   clearTimeout(outlineTimer);clearTimeout(countTimer)
   file={name:doc.name,path:doc.path}
   currentRelative=relative??relativeFor(file.path,folder)
@@ -273,10 +274,18 @@ function load(doc,relative=null,cursor=0) {
   if(cursor) view.dispatch({effects:EditorView.scrollIntoView(state.selection.main.head,{y:'center'})})
 }
 
+function clearFailure() {
+  saveError=''
+  savePaused=false
+}
 function reportFailure(error) {
+  const first=!saveError
   saveError=error.message || 'Não foi possível salvar.'
+  savePaused=!error.retry
   status()
-  if(dirty) toast('Salvamento automático pausado. Use Ctrl+Shift+S para salvar uma cópia.')
+  if(!dirty) return
+  if(savePaused) toast('Salvamento automático pausado. Use Ctrl+Shift+S para salvar uma cópia.')
+  else if(first) toast('Não foi possível salvar agora. O Lume vai tentar de novo.')
 }
 
 function cursorPosition() {
@@ -297,12 +306,13 @@ async function rememberSession() {
 
 async function writeChanges() {
   const snapshot=view.state.doc
-  if(isGuide || snapshot.eq(saved) || saveError) return
+  if(isGuide || snapshot.eq(saved) || savePaused) return
   if(file.path) {
     await save(false,true)
   } else if(session) {
     await request('draft',{text:snapshot.toString(),cursor:cursorPosition()})
     saved=snapshot
+    clearFailure()
     status()
   }
 }
@@ -318,7 +328,7 @@ async function save(as=false,automatic=false) {
   const relocated=file.path!==result.path
   file=result
   saved=snapshot
-  saveError=''
+  clearFailure()
   isGuide=false
   if(relocated) {
     resolveImage=imageResolver()
@@ -621,7 +631,7 @@ async function run(action,value) {
         const end=view.domAtPos(range.head)
         document.getSelection()?.setBaseAndExtent(start.node,start.offset,end.node,end.offset)
       }
-      autosave.resume(dirty && !saveError)
+      autosave.resume(dirty && !savePaused)
     }
     if(closePending && !closing) {
       closePending=false
@@ -703,7 +713,7 @@ async function start() {
   }
   if(session && doc && !initial.warning) void rememberSession()
   if(session && initial.warning) toast(initial.warning)
-  window.addEventListener('blur',()=>{if(dirty && !saveError) void autosave.flush()})
+  window.addEventListener('blur',()=>{if(dirty && !savePaused) void autosave.flush()})
   notify('loaded')
   if(error) await dialog('Não foi possível abrir o arquivo',error.message)
   else if(initial?.firstRun && !initial.warning && setting('welcomeSeen','no')!=='yes') await showWelcome()

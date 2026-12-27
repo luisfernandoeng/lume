@@ -95,3 +95,45 @@ test('a posição recuperada respeita os limites atuais do arquivo',()=>{
   assert.equal(resumePosition(null,5),0)
   assert.equal(resumePosition(3,5),3)
 })
+
+const failure=retry=>Object.assign(Error('em uso'),{retry})
+async function seconds(t,count,current) {
+  const at=[]
+  for(let s=1;s<=count;s++) {
+    const before=current()
+    t.mock.timers.tick(1000)
+    await settle()
+    await settle()
+    if(current()>before) at.push(s)
+  }
+  return at
+}
+
+test('uma falha passageira é repetida com intervalo crescente até dar certo',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  let writes=0, broken=true, errors=0
+  const auto=new Autosave(()=>{writes++;if(broken) throw failure(true)},()=>errors++)
+  await auto.flush()
+  assert.deepEqual(await seconds(t,130,()=>writes),[2,6,14,30,60,90,120])
+  assert.equal(errors,8)
+  broken=false
+  assert.deepEqual(await seconds(t,60,()=>writes),[20])
+  broken=true
+  await auto.flush()
+  assert.deepEqual(await seconds(t,3,()=>writes),[2])
+})
+
+test('uma falha definitiva, a troca de nota e a pausa não repetem a gravação',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  let writes=0, retry=false
+  const auto=new Autosave(()=>{writes++;throw failure(retry)},()=>{})
+  await auto.flush()
+  assert.deepEqual(await seconds(t,60,()=>writes),[])
+  retry=true
+  await auto.flush()
+  auto.cancel()
+  assert.deepEqual(await seconds(t,60,()=>writes),[])
+  await auto.flush()
+  await auto.pause()
+  assert.deepEqual(await seconds(t,60,()=>writes),[])
+})

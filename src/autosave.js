@@ -9,6 +9,7 @@ export class Autosave {
     this.paused=false
     this.running=null
     this.queued=false
+    this.failures=0
   }
   schedule() {
     if(this.paused) return
@@ -19,6 +20,7 @@ export class Autosave {
   cancel() {
     clearTimeout(this.timer)
     clearTimeout(this.limit)
+    clearTimeout(this.retryTimer)
     this.limit=null
     this.queued=false
   }
@@ -29,7 +31,12 @@ export class Autosave {
       this.queued=true
       return this.running
     }
-    this.running=Promise.resolve().then(this.write).catch(this.report)
+    this.running=Promise.resolve().then(this.write).then(()=>{this.failures=0},error=>{
+      this.report(error)
+      // Another program may hold the file for a moment. A real conflict has no retry flag.
+      if(error?.retry && !this.paused)
+        this.retryTimer=setTimeout(()=>this.flush(),Math.min(2000*2**this.failures++,30000))
+    })
     try {await this.running}
     finally {
       this.running=null

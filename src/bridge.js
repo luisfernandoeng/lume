@@ -9,7 +9,7 @@ export function listenClosing(callback) {
     if (!action) return
     pending.delete(data.id)
     if (data.ok) action.resolve(data.value)
-    else action.reject(new Error(data.error))
+    else action.reject(Object.assign(new Error(data.error),{retry:data.retry===true}))
   })
 }
 
