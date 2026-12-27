@@ -13,7 +13,7 @@ const parent = path => path.slice(0, path.lastIndexOf('/') + 1)
 const slash = path => path.replaceAll('\\', '/')
 
 function parseLink(raw) {
-  const [address, caption = ''] = raw.split('|', 2)
+  const [address, caption = ''] = raw.split(/\\?\|/, 2)
   const hash = address.indexOf('#')
   const target = (hash < 0 ? address : address.slice(0, hash)).trim()
   const heading = hash < 0 ? '' : address.slice(hash + 1).trim()
@@ -28,6 +28,8 @@ function tokens(text, start, tree) {
   tree.iterate({ from: start, to: start + text.length, enter(node) {
     const { name, from, to } = node
     if (name === 'Link' && text[from - start - 1] === '[' && text[to - start] === ']') return
+    // Tables escape the bar between a note and its alias.
+    if (name === 'Escape' && text[from - start + 1] === '|') return
     if (name === 'Link' || excluded.has(name)) {
       blocked.push({ from, to })
       return false

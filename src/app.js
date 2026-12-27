@@ -692,8 +692,12 @@ async function start() {
   connectTabs(run)
   window.addEventListener('lume:cellstatus',()=>{if(view) status()})
   listenClosing(()=>{
-    const guide=$('#welcomeDialog[open]')
-    if(guide) guide.close('skip')
+    // Questions about unsaved text stay open. Any other dialog is cancelled.
+    const open=$('dialog[open]')
+    if(open && !leaving) {
+      open.close('cancel')
+      if(busy) {closePending=true;return}
+    }
     run('close')
   })
   // A user may spend longer than the host watchdog reading a confirmation.
@@ -711,7 +715,7 @@ async function start() {
     if(!url) return
     e.preventDefault()
     e.stopPropagation()
-    if(e.type!=='mousedown' && !e.repeat) request('external',{url}).catch(err=>toast(err.message))
+    if(e.type!=='mousedown' && !e.repeat && e.detail<2) request('external',{url}).catch(err=>toast(err.message))
   }
   for(const type of ['mousedown','click','keydown']) $('#editor').addEventListener(type,activateWebLink,true)
   $('#filter').oninput=files

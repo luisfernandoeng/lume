@@ -154,6 +154,7 @@ export function dialog(title,details,buttons=[['ok','Entendi','primary']]) {
   for(const [value,label,kind] of buttons) {
     const btn=element('button',label,kind)
     btn.value=value
+    btn.formNoValidate=value==='cancel'
     group.append(btn)
   }
   d.returnValue='cancel'

@@ -2,7 +2,7 @@ import DOMPurify from 'dompurify'
 import paper from './paper.css.txt'
 import mathCSS from 'paper-katex'
 import { request } from './bridge.js'
-import { budget, escape, md, stem } from './print-core.js'
+import { anchors, budget, escape, md, stem } from './print-core.js'
 import { choosePrint } from './print-panel.js'
 
 const style = document.createElement('style')
@@ -64,6 +64,10 @@ async function renderBook(text, resolveImage, signal) {
   return { book, missing }
 }
 function htmlFile(name, book) {
+  // Only the standalone file gets ids. Inside the app, a title such as
+  // "Editor" would clash with the interface's own elements.
+  const titles = [...book.querySelectorAll('h1,h2,h3,h4,h5,h6')]
+  anchors(titles.map(el => el.textContent)).forEach((id, i) => { if (id) titles[i].id = id })
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; font-src data:; style-src \'unsafe-inline\'; base-uri \'none\'">' +

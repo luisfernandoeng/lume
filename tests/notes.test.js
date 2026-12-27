@@ -118,3 +118,10 @@ test('o preenchimento não se ativa dentro de código, fórmulas, escapes ou URL
     assert.equal(complete(doc, anchor), null, doc)
   }
 })
+
+test('um vínculo com apelido é reconhecido dentro e fora de tabelas', () => {
+  const text = '| a |\n| - |\n| [[Nota\\|apelido]] [[Dia#manhã\\|x]] |\n\n[[B|c]] \\[[N]] \\#não'
+  assert.deepEqual(scanNotes(text), { tags: [], links: [
+    { target: 'Nota', alias: 'apelido', heading: '' }, { target: 'Dia', alias: 'x', heading: 'manhã' },
+    { target: 'B', alias: 'c', heading: '' }] })
+})

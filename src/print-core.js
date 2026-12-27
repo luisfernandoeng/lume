@@ -51,6 +51,19 @@ md.renderer.rules.link_open = (tokens, i, options, _, renderer) => {
   return renderer.renderToken(tokens, i, options)
 }
 
+// Heading ids follow GitHub, the usual convention for [text](#title).
+export function anchors(titles) {
+  const used = new Set()
+  return titles.map(title => {
+    const base = title.normalize('NFC').trim().toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '').replace(/\s/g, '-')
+    let id = base
+    for (let n = 1; used.has(id); n++) id = base + '-' + n
+    used.add(id)
+    return id
+  })
+}
+
 // Bound both source data and rendered expansion. A failed budget stops the
 // entire export. Silently shortening a note or dropping an image is unsafe.
 export function budget() {
