@@ -6,7 +6,7 @@ param(
     [string]$Saida = (Join-Path $PSScriptRoot '..\instalador'),
     [string]$Ferramentas = (Join-Path $PSScriptRoot '.ferramentas'),
     [ValidatePattern('^\d{1,5}\.\d{1,5}\.\d{1,5}$')]
-    [string]$Versao = '0.4.0'
+    [string]$Versao = '0.4.1'
 )
 
 $ErrorActionPreference = 'Stop'

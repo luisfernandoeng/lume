@@ -13,7 +13,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DebugType>embedded</DebugType>
     <WebRoot Condition="'$(WebRoot)'==''">../packed</WebRoot>
-    <Version>0.4.0</Version>
+    <Version>0.4.1</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ApplicationIcon Condition="Exists('../assets/lume.ico')">../assets/lume.ico</ApplicationIcon>
   </PropertyGroup>

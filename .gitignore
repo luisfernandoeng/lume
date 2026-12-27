@@ -5,3 +5,5 @@ native/target/
 bin/
 obj/
 .recall/
+instalador/
+installer/.ferramentas/

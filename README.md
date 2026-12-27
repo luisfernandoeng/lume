@@ -1,6 +1,6 @@
-# Lume 0.4.0
+# Lume 0.4.1
 
-Editor local de Markdown para Windows x64. Abra **Lume-0.4.0-Setup-x64.exe** e siga a instalação. Para associar `.md`, deixe marcada a opção **Escolher o Lume para .md em Aplicativos padrão**, escolha a extensão e confirme o Lume no Windows. Veja [como instalar e remover](installer/README.md). Para usar a edição portátil, extraia o ZIP e mantenha **Lume.exe** e **WebView2Loader.dll** juntos.
+Editor local de Markdown para Windows x64. Abra **Lume-0.4.1-Setup-x64.exe** e siga a instalação. Para associar `.md`, deixe marcada a opção **Escolher o Lume para .md em Aplicativos padrão**, escolha a extensão e confirme o Lume no Windows. Veja [como instalar e remover](installer/README.md). Para usar a edição portátil, extraia o ZIP e mantenha **Lume.exe** e **WebView2Loader.dll** juntos.
 
 Na primeira abertura, o guia mostra como começar uma nota, conectar assuntos e exportar o documento. Use as setas ou **Avançar**. **Esc** pula o guia. Para revê-lo, clique no nome do documento e escolha **Guia rápido**. A opção **Primeiras notas** abre o tutorial em Markdown. Nas aberturas seguintes, o Lume retoma sua pasta, nota e posição do cursor. Você também pode soltar um arquivo sobre o ícone do programa no Explorador do Windows.
 
