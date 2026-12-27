@@ -207,3 +207,45 @@ test('sumário usa títulos ATX e Setext e ignora código e marcas em linha', ()
     {level: 6, text: 'Último', from: doc.indexOf('######')}
   ])
 })
+
+test('a ênfase é aplicada em cada bloco e removida ao repetir o comando', () => {
+  for (const [action, text, expected] of [
+    ['bold', 'um\n\ndois', '**um**\n\n**dois**'],
+    ['bold', '- um\n- dois', '- **um**\n- **dois**'],
+    ['italic', '1. um\n2. [ ] dois', '1. *um*\n2. [ ] *dois*'],
+    ['strike', '> cita\n> mais', '> ~~cita~~\n> ~~mais~~'],
+    ['bold', '| a | b |\n| - | - |\n| c | d\\|e |', '| **a** | **b** |\n| - | - |\n| **c** | **d\\|e** |'],
+    ['bold', '# T', '# **T**'],
+    ['bold', 'um\n```\ncod\n```\ndois', '**um**\n```\ncod\n```\n**dois**'],
+    ['bold', 'um\n\n$$\nx\n$$\n\n---\n\ndois', '**um**\n\n$$\nx\n$$\n\n---\n\n**dois**']
+  ]) {
+    const v = editor(text, 0, text.length)
+    assert.equal(format(v, action), true)
+    assert.equal(v.text, expected)
+    assert.equal(undoDepth(v.state), 1)
+    format(v, action)
+    assert.equal(v.text, text)
+  }
+})
+
+test('a ênfase une trechos que já estavam marcados', () => {
+  for (const [text, from, to, expected] of [
+    ['a **b** c', 0, 9, '**a b c**'], ['**ab** c', 3, 8, '**ab c**'],
+    ['x **ab** c', 0, 5, '**x ab** c'], ['um **dois**\n\ntres', 0, 17, '**um dois**\n\n**tres**']
+  ]) {
+    const v = editor(text, from, to)
+    format(v, 'bold')
+    assert.equal(v.text, expected)
+  }
+})
+
+test('o comando de link preserva um vínculo entre notas', () => {
+  for (const [text, from, to] of [['[[Nota]]', 4, 4], ['[[Nota]]', 0, 8], ['veja [[Nota#t|x]] e mais', 12, 12], ['veja [[Nota]] e', 0, 15]]) {
+    const v = editor(text, from, to)
+    assert.equal(format(v, 'link'), false)
+    assert.equal(v.text, text)
+  }
+  const v = editor('veja [[Nota]] e mais', 16, 20)
+  assert.equal(format(v, 'link'), true)
+  assert.equal(v.text, 'veja [[Nota]] e [mais](https://)')
+})

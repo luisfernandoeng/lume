@@ -49,6 +49,10 @@ function mark(state, range, action, value) {
   const [kind, marker, placeholder] = inline[action]
   const link = action === 'link' || action === 'image'
   const node = containing(state, range, kind)
+  if (['bold', 'italic', 'strike'].includes(action) && !node && !range.empty) {
+    const result = markEach(state, range, action)
+    if (result) return result
+  }
   if (node && !value) {
     let start = node.firstChild.to
     let end = link ? node.getChildren('LinkMark')[1].from : node.lastChild.from
@@ -85,6 +89,73 @@ function mark(state, range, action, value) {
   const pad = action === 'code' && /^`|`$/.test(text) ? ' ' : ''
   const start = d.length + pad.length
   return replace(range, from, to, d + pad + text + pad + d, start, start + text.length)
+}
+
+// Emphasis cannot cross blocks. Return the text of each selected line or cell,
+// without list markers, heading marks, table pipes or code blocks.
+function segments(state, range, action) {
+  const { doc } = state, tree = ensureSyntaxTree(state, range.to, 10) || syntaxTree(state)
+  const parts = []
+  for (let n = doc.lineAt(range.from).number; n <= doc.lineAt(range.to).number; n++) {
+    const line = doc.line(n), { from, prefix } = linePrefix(line, action)
+    const names = new Set()
+    for (let node = tree.resolve(line.from + line.text.search(/\S|$/), 1); node; node = node.parent) names.add(node.name)
+    if (['FencedCode', 'CodeBlock', 'DisplayMath', 'FrontMatter', 'HorizontalRule'].some(name => names.has(name))) continue
+    const table = names.has('Table')
+    if (table && /^[\s|:-]+$/.test(line.text)) continue
+    let start = Math.max(range.from, from + prefix.length)
+    const end = Math.min(range.to, line.to)
+    const pipes = table ? [...line.text.matchAll(/(?<!\\)\|/g)].map(m => line.from + m.index) : []
+    for (const cut of [...pipes.filter(at => at >= start && at < end), end]) {
+      const text = state.sliceDoc(start, cut)
+      if (text.trim()) parts.push({ from: start + text.search(/\S/), to: start + text.trimEnd().length })
+      start = cut + 1
+    }
+  }
+  return parts
+}
+
+// Mark each part on its own, or null when a plain pair of delimiters is enough.
+function markEach(state, range, action) {
+  const [kind, marker] = inline[action]
+  const raw = state.sliceDoc(range.from, range.to)
+  const parts = segments(state, range, action), nodes = []
+  if (!parts.length) return raw.trim() ? { range } : null
+  syntaxTree(state).iterate({ from: range.from, to: range.to, enter(n) {
+    if (n.name === kind && n.from < range.to && n.to > range.from) nodes.push(n.node)
+  } })
+  if (parts.length === 1 && !nodes.length && parts[0].to - parts[0].from === raw.trim().length) return null
+  // Absorb text that is already marked, so delimiters never cross each other.
+  const merged = []
+  for (const part of parts) {
+    for (const n of nodes) if (n.from < part.to && n.to > part.from) {
+      part.from = Math.min(part.from, n.from)
+      part.to = Math.max(part.to, n.to)
+    }
+    const last = merged.at(-1)
+    if (last && part.from < last.to) last.to = Math.max(last.to, part.to)
+    else merged.push(part)
+  }
+  const edits = nodes.flatMap(({ firstChild: a, lastChild: b }) => [{ from: a.from, to: a.to }, { from: b.from, to: b.to }])
+  if (!merged.every(part => nodes.some(n => n.from === part.from && n.to === part.to))) {
+    for (const { from, to } of merged) edits.push({ from, insert: marker }, { from: to, insert: marker })
+  }
+  const changes = state.changes(edits)
+  const forward = range.anchor < range.head
+  return { changes, range: EditorSelection.range(
+    changes.mapPos(range.anchor, forward ? -1 : 1), changes.mapPos(range.head, forward ? 1 : -1)) }
+}
+
+// [[Nota]] looks like a shortcut link between brackets to the Markdown parser.
+function touchesNote({ doc }, { from, to }) {
+  for (let n = doc.lineAt(from).number; n <= doc.lineAt(to).number; n++) {
+    const line = doc.line(n)
+    for (const m of line.text.matchAll(/\[\[[^\[\]]+\]\]/g)) {
+      const start = line.from + m.index
+      if (start < Math.max(to, from + 1) && start + m[0].length > from) return true
+    }
+  }
+  return false
 }
 
 function linePrefix(line, action) {
@@ -234,6 +305,7 @@ export function format(view, action, value) {
   const command = Object.hasOwn(inline, action) ? mark : Object.hasOwn(prefixes, action)
     ? lines : ['fence', 'equation', 'table', 'rule'].includes(action) ? block : null
   if (!command || state.readOnly) return false
+  if (action === 'link' && state.selection.ranges.some(range => touchesNote(state, range))) return false
   view.dispatch({
     ...state.changeByRange(range => command(state, range, action, value)),
     annotations: isolateHistory.of('full'), scrollIntoView: true, userEvent: 'input.format'

@@ -520,7 +520,17 @@ async function run(action,value) {
           await rememberSession()
         } else {
           const doc=await request(action,{relative:value})
-          if(doc) {load(doc,value);await rememberSession()}
+          if(!doc) break
+          // Reloading the open note would discard its undo history. Only do it
+          // when the file was changed outside the editor.
+          if(doc.path===file.path && doc.text.replace(/\r\n?/g,'\n')===view.state.doc.toString()) {
+            saved=view.state.doc
+            clearFailure()
+            if(narrow.matches) side=false
+            appearance()
+            view.focus()
+          } else load(doc,value)
+          await rememberSession()
         }
         break
       }
@@ -611,7 +621,11 @@ async function run(action,value) {
         if(success) toast(missing?'Exportado com imagens ausentes. Confira os caminhos locais.':action.toUpperCase()+' exportado')
         break
       }
-      default: format(view,action,value)
+      default:
+        if(!format(view,action,value) && action==='link') {
+          toast('Este trecho já é um vínculo entre notas.')
+          view.focus()
+        }
     }
   } catch(error) {
     await dialog('Não foi possível concluir', error.message)
