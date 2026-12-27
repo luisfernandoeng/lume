@@ -1,0 +1,132 @@
+/* The very same article and type scale are used in the preview, PDF and HTML. */
+.prose {
+  --p-text:#20303a; --p-title:#152d38; --p-accent:#106b65; --p-pale:#edf5f4;
+  --p-rule:#cbdad9; --p-font:Georgia,serif; --p-head:Georgia,serif;
+  --p-size:11.4pt; --p-leading:1.62;
+  color:var(--p-text); background:#fff; color-scheme:light; user-select:text;
+  font:var(--p-size)/var(--p-leading) var(--p-font);
+  font-kerning:normal; overflow-wrap:anywhere; text-align:start;
+}
+.prose * {box-sizing:border-box}
+.prose :is(h1,h2,h3,h4,h5,h6) {
+  font:700 1em/1.24 var(--p-head); letter-spacing:-.012em; color:var(--p-title);
+  margin:1.3em 0 .55em; break-after:avoid; page-break-after:avoid;
+}
+.prose h1 {font-size:2.22em;letter-spacing:-.035em;margin:1.2em 0 .65em}
+.prose h2 {font-size:1.52em;letter-spacing:-.02em}
+.prose h3 {font-size:1.21em}
+.prose h5, .prose h6 {font-size:.94em; color:var(--p-accent)}
+.prose .paper-note>:first-child {margin-top:0}
+.prose p {orphans:3; widows:3; margin:.45em 0 1.05em}
+.prose a {color:var(--p-accent);text-underline-offset:.17em;text-decoration-thickness:1px}
+.prose .paper-wiki {color:var(--p-accent);font-weight:600}
+.prose ul, .prose ol {padding-left:1.6em}
+.prose li {margin:.19em 0}
+.prose li::marker {color:var(--p-accent)}
+.prose li.task-list-item {list-style:none;margin-left:-1.45em}
+.prose input {accent-color:var(--p-accent);margin-right:.4em;vertical-align:baseline}
+.prose blockquote {
+  margin:1.15em 0;padding:.48em 1.1em;color:var(--p-title);
+  background:var(--p-pale);border-left:3px solid var(--p-accent);font-style:italic
+}
+.prose blockquote p {margin:.3em 0;text-indent:0}
+.prose pre, .prose code {
+  font:normal .89em/1.52 Consolas,"Courier New",monospace;
+  background:var(--p-pale);padding:.14em .28em;border-radius:.19em
+}
+.prose pre {padding:.85em 1em;white-space:pre-wrap;overflow-wrap:anywhere;box-decoration-break:clone}
+.prose pre code {padding:0;font:inherit;background:transparent}
+.prose img {max-width:100%;height:auto;max-height:228mm;object-fit:contain}
+.prose .paper-missing {font:italic .92em "Segoe UI",sans-serif;color:#765847}
+.prose hr {border:none;border-top:1px solid var(--p-rule);margin:1.75em 0}
+.prose table {
+  width:100%;border-collapse:collapse;margin:1.2em 0;font:.93em/1.46 "Segoe UI",sans-serif;
+  overflow-wrap:anywhere
+}
+.prose th {font-weight:600;text-align:left;background:var(--p-pale);color:var(--p-title)}
+.prose th, .prose td {padding:.52em .72em;border:1px solid var(--p-rule)}
+.prose tr, .prose img, .prose .katex-display {break-inside:avoid}
+.prose thead {display:table-header-group}
+.prose .katex-display {padding:.15em 0}
+.prose .katex-display > .katex {white-space:normal}
+.prose .katex-display > .katex > .katex-html {white-space:normal}
+.prose[data-paper="classico"] h1 {border-bottom:1px solid var(--p-rule);padding-bottom:.4em}
+.prose[data-paper="classico"] h2 {color:var(--p-accent)}
+
+/* Relatório */
+.prose[data-paper="relatorio"] {
+  --p-font:"Segoe UI",Arial,sans-serif;--p-head:"Segoe UI",Arial,sans-serif;
+  --p-text:#263347;--p-title:#163460;--p-accent:#235db1;--p-pale:#eef3fa;--p-rule:#cbd8ec;
+  --p-size:11pt;--p-leading:1.5
+}
+.prose[data-paper="relatorio"] h1 {padding:.28em .48em;border-left:.21em solid var(--p-accent);background:var(--p-pale);font-size:2.05em}
+.prose[data-paper="relatorio"] h2 {padding-bottom:.28em;border-bottom:2px solid var(--p-title);font-size:1.35em}
+.prose[data-paper="relatorio"] blockquote {font-style:normal}
+.prose[data-paper="relatorio"] th {background:var(--p-title);border-color:var(--p-title);color:white}
+.prose[data-paper="relatorio"] tr:nth-child(even) td {background:#f6f8fc}
+
+/* Livro */
+.prose[data-paper="livro"] {
+  --p-font:"Palatino Linotype","Book Antiqua",serif;--p-head:"Palatino Linotype",serif;
+  --p-text:#282421;--p-title:#231f1c;--p-accent:#77522b;--p-pale:#f6f2ea;--p-rule:#d8cbb8;
+  --p-size:12pt;--p-leading:1.56
+}
+.prose[data-paper="livro"] h1 {text-align:center;letter-spacing:0;font-weight:400;margin-bottom:1.2em}
+.prose[data-paper="livro"] h1::after {content:"";display:block;width:2.35em;border-bottom:3px double var(--p-accent);margin:.45em auto 0}
+.prose[data-paper="livro"] h2 {font-style:italic;text-align:center;font-size:1.38em;font-weight:400}
+.prose[data-paper="livro"] .paper-note > p {text-align:justify;margin:0}
+.prose[data-paper="livro"] .paper-note > p + p {text-indent:1.65em}
+.prose[data-paper="livro"] blockquote {margin:1.2em 2em;border:0;background:none;color:var(--p-accent)}
+.prose[data-paper="livro"] :is(th,td) {border-width:0 0 1px;font-family:var(--p-font)}
+
+/* Técnico */
+.prose[data-paper="tecnico"] {
+  --p-font:Arial,sans-serif;--p-head:Consolas,monospace;--p-text:#242c30;--p-title:#0d2935;
+  --p-accent:#106179;--p-pale:#edf3f5;--p-rule:#afc1ca;--p-size:10.5pt;--p-leading:1.45
+}
+.prose[data-paper="tecnico"] h1 {font-size:1.98em;padding:.43em .58em;background:var(--p-title);color:white;letter-spacing:-.025em}
+.prose[data-paper="tecnico"] h2 {border-bottom:1px dashed var(--p-accent);padding-bottom:.28em;color:var(--p-accent);font-size:1.35em}
+.prose[data-paper="tecnico"] h3 {font-size:1.14em}
+.prose[data-paper="tecnico"] blockquote {font:normal .94em/1.55 var(--p-head);border:1px dashed var(--p-accent);background:none}
+.prose[data-paper="tecnico"] pre {border-left:3px solid var(--p-accent);border-radius:0}
+.prose[data-paper="tecnico"] table {font:.9em/1.44 var(--p-head);font-variant-numeric:tabular-nums}
+.prose[data-paper="tecnico"] :is(th,td) {padding:.4em .5em}
+
+/* Caderno */
+.prose[data-paper="caderno"] {
+  --p-font:Candara,"Segoe UI",sans-serif;--p-head:"Segoe Print","Comic Sans MS",cursive;
+  --p-text:#23362e;--p-title:#224e3e;--p-accent:#2d7352;--p-pale:#eaf5ed;--p-rule:#b7d6c1;
+  --p-size:12pt;--p-leading:1.52
+}
+.prose[data-paper="caderno"] h1 {font-size:1.9em;border-bottom:3px double var(--p-rule);padding-bottom:.28em}
+.prose[data-paper="caderno"] h2 {font-size:1.22em;color:var(--p-accent)}
+.prose[data-paper="caderno"] blockquote {background:#fffae1;border-color:#d99838;color:#604316}
+.prose[data-paper="caderno"] strong {background:#fbf2b6}
+.prose[data-paper="caderno"] li::marker {font-weight:bold}
+
+/* Revista */
+.prose[data-paper="revista"] {
+  --p-font:Cambria,Georgia,serif;--p-head:"Arial Narrow",Arial,sans-serif;
+  --p-text:#25222c;--p-title:#231f2c;--p-accent:#b12837;--p-pale:#f9eef0;--p-rule:#e5c5cb;
+  --p-size:12pt;--p-leading:1.49
+}
+.prose[data-paper="revista"] h1 {
+  font-size:2.65em;line-height:1.05;text-transform:uppercase;letter-spacing:-.025em;
+  border-top:5px solid var(--p-accent);padding-top:.26em
+}
+.prose[data-paper="revista"] h2 {font-size:1.59em;color:var(--p-accent);letter-spacing:.01em}
+.prose[data-paper="revista"] blockquote {
+  font:700 1.26em/1.18 var(--p-head);color:var(--p-accent);
+  padding:.3em 1em;background:none;text-align:center;border:none
+}
+.prose[data-paper="revista"] :is(th,td) {border-width:0 0 1px}
+.prose[data-paper="revista"] th {background:none;border-bottom:2px solid var(--p-accent);color:var(--p-accent)}
+
+@page {
+  size:A4 portrait;margin:18mm 19mm 20mm;
+  @bottom-center {content:counter(page);font:9pt "Segoe UI",sans-serif;color:#66727b}
+}
+@media print {
+  .prose {print-color-adjust:exact;-webkit-print-color-adjust:exact;color-scheme:light}
+  .prose .paper-note {padding:0;margin:0}
+}

@@ -1,0 +1,56 @@
+/* Keep the page still when the writer shows the formatting commands. */
+#shell main {grid-template-rows:52px minmax(0,1fr) 36px}
+#shell main > header,#shell main > footer {border:0}
+#shell:not(.with-tools) #tools,#shell:not(.collapsed) #openQuick,#exitFocus {display:none}
+#showTools {font:16px var(--serif);letter-spacing:-.04em;min-width:35px}
+#showTools[aria-pressed=true] {background:var(--soft);color:var(--accent)}
+#shell header {padding-inline:18px;font-size:13px}
+#shell header .actions button:not(:hover):not([aria-expanded=true]):not([aria-pressed=true]) {color:var(--muted);font-weight:400}
+#shell header #filename {font-weight:500;color:var(--muted)}
+#shell header #filename:hover {color:var(--heading)}
+#shell #time,#shell #position {display:none}
+#shell #words {margin-right:auto}
+#shell .source ~ footer #position {display:inline}
+#shell main > footer {font-size:12px;color:var(--muted);gap:4px}
+#shell footer button[data-act=spell][aria-pressed=true]:not(:hover) {color:var(--muted)}
+#shell:not(.with-tools) header .sep {display:none}
+#shell .cm-editor .cm-placeholder {font-style:normal;opacity:.8}
+#shell .cm-editor .lm-tag {font:inherit;color:var(--accent);background:none;box-shadow:none}
+#shell .cm-editor .lm-tag:hover {background:var(--soft);text-decoration:none}
+#shell .cm-editor .lm-wiki {text-underline-offset:.22em}
+#shell .cm-editor .cm-line.lm-h1 {font-size:2.05em}
+#shell .cm-editor .cm-line.lm-h2 {font-size:1.48em}
+#shell #editor:not(.source) .cm-content {padding-top:clamp(30px,6.25vh,86px)}
+#shell .cm-editor .cm-line.lm-gap {line-height:1.04}
+
+#shell.focused main {display:block}
+#shell.focused main > header,#shell.focused main > footer {display:none}
+#shell.focused #editor {height:100%}
+#shell.focused #editor .cm-content {padding-top:clamp(48px,10vh,110px)}
+#shell.focused #exitFocus {
+  display:flex;position:absolute;right:18px;top:12px;z-index:3;opacity:.48;color:var(--muted)
+}
+#shell.focused #editor:has(.cm-panel) + #exitFocus {top:auto;bottom:16px}
+#shell.focused #exitFocus:is(:hover,:focus-visible) {opacity:1;color:var(--ink);background:var(--rail)}
+#shell.focused .lm-typo {text-decoration:none}
+#saveIssue {
+  position:fixed;bottom:8px;left:50%;transform:translateX(-50%);z-index:12;
+  background:var(--paper);color:var(--danger);border:1px solid currentColor;
+  box-shadow:var(--shadow);padding:5px 12px;font-size:13px
+}
+#shell.focused .cm-editor.lm-focus :is(.cm-line:not(.lm-current), .lm-table, .lm-display) {opacity:1}
+#shell.focused .cm-editor.lm-focus.cm-focused:has(.cm-line.lm-current:not(.lm-gap)) :is(.cm-line:not(.lm-current), .lm-table, .lm-display):not(:hover,:focus-within) {opacity:.76}
+@media (max-width:1090px) {
+  #shell header {padding-inline:12px}
+  #shell.with-tools header .sep {display:none}
+  #shell.with-tools header button {padding-inline:6px}
+}
+@media (max-width:740px) {
+  #shell #tools button[data-act=table],#shell #tools button[data-act=math] {display:none}
+  #shell header {padding-inline:8px}
+  #shell.with-tools header #openQuick {display:none}
+}
+@media (max-width:490px) {
+  #shell #openQuick,#shell .actions [data-act=find] {display:none}
+}
+

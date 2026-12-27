@@ -1,0 +1,175 @@
+.cm-editor .cm-line.lm-heading {
+  color: var(--heading);
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -.023em;
+  padding-top: .17em;
+  padding-bottom: .12em;
+}
+.cm-editor .cm-line.lm-h1 { font-size: 2.15em; letter-spacing: -.036em; }
+.cm-editor .cm-line.lm-h2 { font-size: 1.57em; }
+.cm-editor .cm-line.lm-h3 { font-size: 1.27em; }
+.cm-editor .cm-line.lm-h4 { font-size: 1.12em; }
+.cm-editor .cm-line.lm-h5 { font-size: 1em; }
+.cm-editor .cm-line.lm-h6 { font-size: .92em; color: var(--muted); }
+.cm-editor .cm-line.lm-gap { line-height: 1.02; }
+.cm-editor .lm-strong { font-weight: 700; }
+.cm-editor .lm-italic { font-style: italic; }
+.cm-editor .lm-strike { text-decoration: line-through; }
+.cm-editor .lm-marker {
+  color: var(--muted);
+  font-weight: 400;
+  font-style: normal;
+}
+.cm-editor .lm-heading .lm-marker { font: 500 .68em var(--mono); letter-spacing: -.05em; }
+.cm-editor .lm-link {
+  cursor:pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: .19em;
+  text-decoration-thickness: 1px;
+}
+.cm-editor .lm-link:is(:focus-visible,:hover) {background:var(--soft);outline-color:var(--accent)}
+.cm-editor .lm-properties {
+  max-width:100%;height:32px;display:flex;justify-content:flex-start;
+  padding:0 8px;color:var(--muted);font:13px var(--ui);gap:9px
+}
+.lm-properties::before {content:'›';font-size:19px;color:var(--accent)}
+.lm-properties strong {font-weight:600}
+.lm-properties span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cm-editor .cm-line.lm-quote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1em;
+  font-style: italic;
+  color: color-mix(in srgb, var(--ink) 78%, var(--accent));
+}
+.cm-editor .lm-number, .cm-editor .lm-bullet { color: var(--accent); font-weight: 600; }
+.cm-editor .lm-bullet { display: inline-block; width: .8em; text-align: center; }
+.cm-editor input.lm-box {
+  width: .93em;
+  height: .93em;
+  margin: 0 .18em 0 0;
+  vertical-align: -.06em;
+  accent-color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.cm-editor .lm-done {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.cm-editor .cm-line.lm-rule {
+  position: relative;
+  line-height: 1;
+}
+.cm-editor .cm-line.lm-rule::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  border-top: 1px solid var(--line);
+  pointer-events: none;
+}
+.cm-editor .lm-inline-code {
+  padding: .13em .32em;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font: normal .86em var(--mono);
+}
+.cm-editor .cm-line.lm-code, .cm-editor .cm-line.lm-block-source {
+  padding-inline: 1em;
+  background: var(--code-bg);
+  font: normal .85em/1.57 var(--mono);
+}
+.cm-editor .cm-line.lm-code-start { border-radius: 8px 8px 0 0; }
+.cm-editor .cm-line.lm-code-end { border-radius: 0 0 8px 8px; }
+.cm-editor .cm-line.lm-code-start.lm-code-end { border-radius: 8px; }
+.cm-editor .cm-line.lm-fence {
+  font: 600 .68em/1.35 var(--ui);
+  color: var(--muted);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.cm-editor .lm-fence.lm-code-start { padding-top: .55em; }
+.cm-editor .lm-picture {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--muted);
+  font: .9em/1.5 var(--ui);
+  vertical-align: middle;
+  cursor: text;
+}
+.cm-editor .lm-picture img {
+  display: block;
+  max-width: 100%;
+  max-height: 62vh;
+  height: auto;
+  border-radius: 5px;
+}
+.cm-editor .lm-table {
+  overflow-x: auto;
+  max-width: 100%;
+  padding-block: .28em;
+  cursor: text;
+  white-space: normal;
+}
+.cm-editor .lm-table table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  font: .86em/1.48 var(--ui);
+  text-align: left;
+  white-space: normal;
+}
+.cm-editor .lm-table :is(th, td) {
+  position: relative;
+  padding: .55em .95em;
+  text-align: inherit;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.cm-editor .lm-table th { font-weight: 600; background: var(--soft); color: var(--heading); }
+.cm-editor .lm-table td { border-top: 1px solid var(--line); }
+.cm-editor .lm-table :is(td, th) + :is(td, th) { border-left: 1px solid var(--line); }
+.cm-editor .lm-table code { font: .95em var(--mono); }
+.cm-editor .lm-table:focus { outline: none; }
+.cm-editor .lm-table :is(th,td):hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
+.cm-editor .lm-cell-input {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 .83em;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  text-align: inherit;
+  border: 2px solid var(--accent);
+  border-radius: 4px;
+  outline: none;
+  user-select: text;
+}
+.cm-editor .lm-cell-input:focus { outline: none; }
+.cm-editor .lm-formula { cursor: text; }
+.cm-editor .lm-formula .katex { font-size: 1.1em; }
+.cm-editor .lm-display {
+  max-width: 100%;
+  padding-block: .35em;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.cm-editor .lm-display .katex-display { margin: 0; padding: .22em; width: max-content; min-width: 100%; box-sizing: border-box; }
+.cm-editor.lm-focus :is(.cm-line:not(.lm-current), .lm-table, .lm-display) { opacity: .36; }
+.cm-editor.lm-focus :is(.cm-line:not(.lm-current), .lm-table, .lm-display):hover { opacity: .85; }
+.cm-editor.lm-focus .lm-table:focus-within { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .cm-editor.lm-focus :is(.cm-line, .lm-table, .lm-display) { transition: opacity .14s ease; }
+}

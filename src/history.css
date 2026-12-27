@@ -1,0 +1,7 @@
+#dialog:has(.revisions) {width:min(700px,94vw)}
+.revisions {min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.revisions .revision-name {margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.revisions select {font:14px var(--ui);padding:7px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:6px}
+#details .revisions pre {margin:0;min-height:112px;height:clamp(112px,36vh,350px);background:var(--rail);color:var(--ink);padding:14px;border-radius:7px;user-select:text;overflow-wrap:anywhere}
+.revisions :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
+.revisions .revision-detail {color:var(--muted);font-size:13px;margin:0}

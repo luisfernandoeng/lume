@@ -1,0 +1,115 @@
+dialog#welcomeDialog {
+  width:min(542px,calc(100vw - 28px));max-height:calc(100dvh - 28px);
+  padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);
+  border-radius:15px;box-shadow:var(--shadow);font:14px var(--ui);overscroll-behavior:contain;
+  --wl-edge:color-mix(in srgb,var(--muted) 24%,var(--paper));
+}
+#welcomeDialog::backdrop {background:#081b2c68}
+#welcomeDialog :is(.wl-head,.wl-logo,.wl-progress,.wl-foot,.wl-bar,.wl-highlight,.wl-focus,.wl-export,.wl-files > *) {
+  display:flex;align-items:center
+}
+#welcomeDialog .wl-head {height:65px;padding:0 24px;position:relative;justify-content:space-between}
+#welcomeDialog .wl-logo {gap:7px;font:700 22px var(--serif);letter-spacing:-.045em;color:var(--heading)}
+#welcomeDialog .wl-logo img {width:25px}
+html:not([data-theme=light]):not([data-theme=sand]):not([data-theme=latte]):not([data-theme=tokyo-day]) #welcomeDialog .wl-logo img {filter:brightness(1.65)}
+#welcomeDialog [data-welcome=skip] {margin-right:-6px;font:13px var(--ui);color:var(--muted);gap:5px}
+#welcomeDialog .wl-progress {position:absolute;left:50%;transform:translateX(-50%)}
+#welcomeDialog .wl-progress button {height:28px;width:25px;background:none;padding:0}
+#welcomeDialog .wl-progress button::before {
+  content:"";width:8px;height:6px;border-radius:4px;
+  background:color-mix(in srgb,var(--muted) 35%,transparent)
+}
+#welcomeDialog .wl-progress button:hover::before {background:var(--muted)}
+#welcomeDialog .wl-progress button[aria-current]::before {width:22px;background:var(--accent)}
+#welcomeDialog .wl-body {padding:22px 30px 17px}
+#welcomeDialog .wl-count {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#welcomeDialog #welcomeTitle {
+  margin:0;font:700 27px/1.23 var(--serif);letter-spacing:-.033em;color:var(--heading)
+}
+#welcomeDialog #welcomeCopy {
+  font:15px/1.6 var(--ui);color:var(--ink);margin:9px 0 8px;min-height:4.8em;text-wrap:pretty
+}
+#welcomeDialog #welcomeCopy b {font-weight:600}
+#welcomeDialog #welcomeCopy kbd, #welcomeDialog #welcomeCopy code {
+  margin:0;padding:.04em .27em;border-radius:4px;white-space:nowrap;
+  font:500 .93em/1.3 var(--mono);background:var(--soft);color:var(--accent)
+}
+#welcomeDialog .wl-link {
+  color:var(--accent);gap:7px;font:600 13.5px var(--ui);margin-left:-8px
+}
+#welcomeDialog .wl-foot {border-top:1px solid var(--line);gap:10px;padding:16px 24px}
+#welcomeDialog .wl-foot button {font:600 13.5px var(--ui);height:36px;padding:0 12px}
+#welcomeDialog .wl-foot [data-welcome=back] {margin-left:-9px;color:var(--muted);font-weight:500}
+#welcomeDialog .wl-start {margin-left:auto}
+#welcomeDialog .wl-foot button.primary {padding:0 16px}
+#welcomeDialog .wl-scene {
+  position:relative;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--soft) 65%,var(--rail));
+  height:188px;overflow:hidden;margin:0 24px;border-radius:9px;
+}
+#welcomeDialog .wl-window {
+  width:370px;height:140px;position:relative;
+  border:1px solid var(--wl-edge);border-radius:9px;background:var(--paper);
+  color:var(--ink);box-shadow:0 7px 18px -5px #09213024,0 2px 4px #0921300c;
+}
+#welcomeDialog .wl-window [data-glyph] {display:inline-flex;align-items:center;font-style:normal}
+#welcomeDialog .wl-bar {padding:0 13px;gap:7px;height:37px;font:500 11.5px var(--ui);color:var(--muted)}
+#welcomeDialog .wl-bar > span {margin-left:auto}
+#welcomeDialog .wl-bar > span:not(.wl-highlight) {font:14px var(--serif);padding-right:3px}
+#welcomeDialog .wl-highlight {gap:6px;background:var(--soft);padding:5px 7px;border-radius:4px;color:var(--accent);font-weight:600}
+#welcomeDialog .wl-page {padding:12px 26px;font:14px/1.55 var(--serif)}
+#welcomeDialog .wl-page strong {
+  display:block;font:700 21px/1.2 var(--serif);color:var(--heading);letter-spacing:-.03em;margin-bottom:9px
+}
+#welcomeDialog .wl-caret {display:inline-block;border-left:2px solid var(--accent);height:1.2em;vertical-align:-.22em;margin-left:2px}
+#welcomeDialog .wl-split {display:grid;grid-template-columns:125px 1fr;overflow:hidden}
+#welcomeDialog .wl-files {background:var(--rail);padding:16px 8px;color:var(--muted);border-right:1px solid var(--line)}
+#welcomeDialog .wl-files > * {padding:6px;font:11.5px var(--ui);gap:6px;border-radius:4px}
+#welcomeDialog .wl-files b {font-weight:600;color:var(--heading);margin-bottom:5px}
+#welcomeDialog .wl-files span:first-of-type {background:var(--soft);color:var(--accent)}
+#welcomeDialog .wl-split .wl-page {padding:25px 17px}
+#welcomeDialog .wl-split .wl-page strong {font-size:18px}
+#welcomeDialog .wl-page u, #welcomeDialog .wl-tag {color:var(--accent);text-underline-offset:.2em}
+#welcomeDialog .wl-tag {display:block;margin-top:5px}
+#welcomeDialog .wl-export {
+  position:absolute;right:10px;top:35px;padding:10px 13px;gap:7px;
+  color:var(--accent);background:var(--paper);border:1px solid var(--wl-edge);
+  border-radius:6px;box-shadow:0 5px 16px #0f324220;font:600 12px var(--ui)
+}
+#welcomeDialog .wl-lines i {
+  display:block;width:76%;height:4px;background:var(--wl-edge);
+  border-radius:3px;margin-top:6px
+}
+#welcomeDialog .wl-lines i:last-child {width:55%}
+#welcomeDialog .wl-focus {position:absolute;right:16px;bottom:9px;gap:5px;color:var(--accent);font:12px var(--ui)}
+@media (prefers-reduced-motion:no-preference) {
+  #welcomeDialog .wl-window {animation:lume-welcome-enter .18s ease-out}
+  #welcomeDialog .wl-progress button::before {transition:width .18s,background .18s}
+  @keyframes lume-welcome-enter {
+    from {opacity:.55;transform:translateY(4px)}
+    to {opacity:1;transform:none}
+  }
+}
+@media(max-height:590px) {
+  #welcomeDialog .wl-head {height:50px}
+  #welcomeDialog .wl-scene {height:146px}
+  #welcomeDialog .wl-window {zoom:.86}
+  #welcomeDialog .wl-body {padding-block:15px 12px}
+  #welcomeDialog .wl-foot {padding-block:10px}
+}
+@media(max-width:475px) {
+  #welcomeDialog .wl-head {padding-inline:16px}
+  #welcomeDialog .wl-scene {height:145px;margin-inline:15px}
+  #welcomeDialog .wl-window {zoom:.75}
+  #welcomeDialog .wl-body {padding:16px 19px 10px}
+  #welcomeDialog #welcomeTitle {font-size:24px}
+  #welcomeDialog #welcomeCopy {font-size:14px}
+  #welcomeDialog .wl-foot {padding:12px 13px;gap:4px}
+  #welcomeDialog .wl-foot button {padding-inline:8px;font-size:13px}
+  #welcomeDialog .wl-foot button.primary {padding-inline:11px}
+}
+@media(max-width:355px) {
+  #welcomeDialog .wl-window {zoom:.65}
+  #welcomeDialog .wl-progress {display:none}
+  #welcomeDialog .wl-foot [data-welcome=back] {font-size:0;gap:0}
+}

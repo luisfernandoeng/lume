@@ -1,0 +1,107 @@
+#shell {--rail-width:clamp(260px,21.5vw,310px)}
+#rail {
+  display:flex;flex-direction:column;position:relative;z-index:5;
+  padding:0 14px;min-width:0;min-height:0;background:var(--rail);color:var(--ink);
+  border-right:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  font:13px var(--ui)
+}
+#rail :is(.brand,.bottom,.folder-heading,.indexed,.net-actions,.rail-search,#tabs) {
+  display:flex;align-items:center;flex:none
+}
+#rail button:not(.outline),#rail summary {border-radius:6px}
+#rail :is(button,summary):focus-visible {outline:2px solid var(--accent);outline-offset:-2px}
+#rail button svg,#rail summary svg {width:16px;height:16px;flex:none}
+#rail :is(button,summary) span,#folderName,.indexed span,.selected-tag strong {
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+#rail .brand {height:57px;gap:2px;padding-left:4px;color:var(--heading)}
+.brand img {width:21px;height:25px}
+.brand span {font:700 20px var(--serif);margin:0 auto 0 6px;letter-spacing:-.04em}
+#rail :is(.brand,.bottom,.folder-heading,.indexed,.selected-tag) button {color:var(--muted);height:30px;padding:0 7px}
+#rail .brand button:hover,#rail .bottom button:hover,#rail .folder-heading button:hover {color:var(--heading)}
+#tabs {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 1px 11px;border-bottom:1px solid var(--line)}
+#rail #tabs button {font-size:13px;position:relative;color:var(--muted);height:35px;padding:0 3px;border-radius:0;background:none}
+#rail #tabs button:hover {color:var(--heading)}
+#rail #tabs button[aria-selected=true] {font-weight:600;color:var(--accent)}
+#tabs button[aria-selected=true]::after {content:"";position:absolute;bottom:-1px;left:10%;width:80%;height:2px;border-radius:2px;background:currentColor}
+.scroll {min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 35%,transparent) transparent}
+#files,#connections,#outline {flex:1;min-height:0}
+#files {display:flex;flex-direction:column}
+#filelist,#outline,#connections {margin:0 -8px 0 -3px;padding:1px 8px 12px 3px}
+#filelist {padding-top:10px}
+.folder-heading,.indexed {justify-content:space-between;margin:0 0 6px;gap:4px}
+#rail #folderSwitch {min-width:0;gap:7px;margin-left:-2px;color:var(--heading);justify-content:flex-start}
+#folderName {font-weight:600}
+#rail #folderSwitch i svg {width:13px;color:var(--muted)}
+.rail-search {
+  gap:8px;height:33px;padding:0 10px;border-radius:7px;
+  border:1px solid color-mix(in srgb,var(--line) 88%,var(--muted));
+  color:var(--muted);background:color-mix(in srgb,var(--paper) 72%,transparent)
+}
+.rail-search:focus-within {border-color:var(--accent)}
+#filter {background:none;min-width:0;flex:1;border:0;outline:none;padding:0;height:100%;color:var(--ink)}
+#filter::placeholder {color:var(--muted)}
+#rail .rail-search svg {height:15px;width:15px}
+#filelist button:not(.outline), #filelist summary, #outline button, .related {
+  display:flex;align-items:center;justify-content:flex-start;height:33px;width:100%;
+  cursor:pointer;text-align:left;position:relative;gap:8px;padding:0 8px
+}
+#filelist :is(button:not(.outline),summary) svg,.related svg {color:var(--muted)}
+#rail :is(#filelist,#outline,#connections) button[aria-current] {
+  font-weight:600;color:var(--accent);background:var(--soft)
+}
+#rail #filelist button[aria-current] svg {color:currentColor}
+#filelist button[aria-current]::before,#outline button[aria-current]::before {
+  content:'';position:absolute;height:16px;width:2px;left:0;border-radius:2px;background:var(--accent)
+}
+#filelist summary {font-weight:600;color:var(--heading);padding-left:3px;gap:6px}
+#rail summary {cursor:pointer;list-style:none}
+#rail summary:hover {background:color-mix(in srgb,var(--muted) 9%,transparent)}
+#rail summary::-webkit-details-marker {display:none}
+#rail details>summary svg:first-child {width:13px;color:var(--muted)}
+#rail details:not([open])>summary svg:first-child {transform:rotate(-90deg)}
+.branch {margin-left:9px;border-left:1px solid var(--line);padding-left:4px}
+#outline button {padding-left:calc(11px + var(--level)*13px);height:auto;min-height:33px}
+#outline button.top {font-weight:600;color:var(--heading)}
+#outline button:not(.top) {color:var(--muted)}
+.rail-empty {padding:clamp(14px,6vh,60px) 9px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;line-height:1.5}
+.rail-empty p {color:var(--muted);max-width:24ch;margin:0 0 5px}
+.rail-empty strong {font-weight:600;font-size:14px}
+.rail-empty>svg {width:26px;height:26px;color:var(--muted);stroke-width:1.4}
+.rail-empty button {padding:0 13px}
+#rail .bottom {min-height:47px;border-top:1px solid var(--line);gap:2px}
+#rail .bottom button:first-child {margin-right:auto;min-width:0}
+#rail .bottom button:first-child svg {color:var(--accent)}
+.net-actions {gap:5px;margin-bottom:8px}
+.net-actions button {color:var(--accent);height:30px;gap:6px}
+.net-actions .graph-open {margin-left:auto}
+.indexed {color:var(--muted);padding-left:7px;gap:7px}
+.indexed span,.selected-tag strong {margin-right:auto}
+.indexed svg {width:15px;flex:none}
+.need-folder {padding:6px 7px 10px}
+.need-folder button {color:var(--accent);background:var(--soft)}
+#connections .hint {font:13px/1.48 var(--ui);margin:4px 8px 8px}
+#connections .need-folder .hint {margin-inline:0}
+.relation-group {padding-block:4px;border-top:1px solid var(--line)}
+.relation-group[open] {padding-bottom:11px}
+.relation-group summary {font-weight:600;display:flex;align-items:center;color:var(--heading);gap:6px;height:32px;padding:0 7px 0 4px}
+.relation-group summary small {font-size:12px;font-weight:400;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.chips {display:flex;gap:5px;flex-wrap:wrap;padding:3px 6px}
+.chip {
+  font-size:12.5px;color:var(--accent);background:var(--soft);padding:4px 8px;
+  white-space:normal;overflow-wrap:anywhere;height:auto;line-height:1.45;max-width:100%;text-align:left
+}
+.chip:hover {color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.chip small {font-size:11px;font-variant-numeric:tabular-nums}
+.selected-tag {display:flex;align-items:center;color:var(--accent);padding-left:8px;margin-bottom:6px}
+.related.missing {text-decoration:underline dotted;text-underline-offset:4px}
+.index-error {font-size:12px;color:var(--danger);overflow-wrap:anywhere}
+@media (max-width:940px) {
+  #rail {position:fixed;width:min(292px,88vw);inset:0 auto 0 0;box-shadow:var(--shadow)}
+  #shade {background:color-mix(in srgb,var(--ink) 10%,transparent)}
+}
+@media (max-height:565px) {
+  #rail .brand {height:42px}
+  #rail .bottom {min-height:36px}
+  #tabs {margin-bottom:6px}
+}

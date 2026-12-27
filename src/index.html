@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Lume</title>
+  <link rel="icon" href="lume.svg">
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div id="shell" class="collapsed">
+    <aside id="rail" aria-label="Navegação">
+      <div class="brand"><img src="lume.svg" alt=""><span>Lume</span>
+        <button data-act="new" data-icon="FilePlus" title="Nova nota (Ctrl+N)"></button>
+        <button data-act="open" data-icon="FolderOpen" title="Abrir arquivo (Ctrl+O)"></button>
+        <button data-act="sidebar" data-icon="PanelLeftClose" title="Ocultar barra lateral (Ctrl+Shift+L)"></button>
+      </div>
+      <nav id="tabs" role="tablist" aria-label="Painel lateral">
+        <button data-act="files" id="nav-files" role="tab" aria-controls="files" aria-selected="true">Arquivos</button>
+        <button data-act="outline" id="nav-outline" role="tab" aria-controls="outline" aria-selected="false" tabindex="-1">Sumário</button>
+        <button data-act="connections" id="nav-connections" role="tab" aria-controls="connections" aria-selected="false" tabindex="-1">Conexões</button>
+      </nav>
+      <div id="outline" role="tabpanel" aria-labelledby="nav-outline" class="scroll" hidden></div>
+      <section id="files" role="tabpanel" aria-labelledby="nav-files">
+        <div class="folder-heading" hidden>
+          <button data-act="folder" id="folderSwitch" title="Trocar de pasta (Ctrl+Shift+O)" data-icon="FolderOpen"><strong id="folderName"></strong><i data-icon="ChevronDown"></i></button>
+          <button data-act="refresh" data-icon="RefreshCw" title="Atualizar pasta e conexões"></button>
+        </div>
+        <label class="rail-search" hidden><i data-icon="Search"></i><input id="filter" type="search" placeholder="Filtrar notas" aria-label="Filtrar notas"></label>
+        <div id="filelist" class="scroll"></div>
+      </section>
+      <section hidden id="connections" role="tabpanel" aria-labelledby="nav-connections" class="scroll"></section>
+      <div class="bottom">
+        <button data-act="theme" data-icon="Moon" title="Alternar tema">Tema escuro</button>
+        <button data-act="welcome" data-icon="CircleHelp" title="Guia rápido"></button>
+        <button data-act="help" data-icon="Keyboard" title="Atalhos de teclado (F1)"></button>
+      </div>
+    </aside>
+    <div id="shade" hidden></div>
+    <main>
+      <header>
+        <div class="doc-actions">
+          <button id="panelOpen" data-act="sidebar" data-icon="PanelLeftOpen" title="Sumário, arquivos e conexões (Ctrl+Shift+L)"></button>
+          <button id="openQuick" data-act="open" data-icon="FolderOpen" title="Abrir documento (Ctrl+O)"></button>
+          <button id="filename" data-menu="file" title="Menu do documento" aria-label="Menu do documento">
+            <i id="dot" hidden></i><span>Sem título.md</span><i data-icon="ChevronDown"></i>
+          </button>
+        </div>
+        <div id="tools" role="group" aria-label="Formatação">
+          <button data-menu="style" data-icon="Type" title="Estilo do parágrafo"><i data-icon="ChevronDown"></i></button>
+          <button data-act="bold" data-icon="Bold" title="Negrito (Ctrl+B)"></button>
+          <button data-act="italic" data-icon="Italic" title="Itálico (Ctrl+I)"></button>
+          <button data-act="link" data-icon="Link" title="Link (Ctrl+K)"></button>
+          <button data-act="task" data-icon="ListChecks" title="Lista de tarefas"></button>
+          <button data-act="table" data-icon="Table" title="Inserir tabela"></button>
+          <button data-act="math" data-icon="Sigma" title="Inserir fórmula em LaTeX (Ctrl+M)"></button>
+          <button data-menu="more" data-icon="Ellipsis" title="Mais opções de formatação"></button>
+        </div>
+        <div class="actions">
+          <button id="showTools" data-act="tools" title="Mostrar ou ocultar formatação (Ctrl+Shift+F)" aria-pressed="false" aria-controls="tools">Aa</button>
+          <button data-act="find" data-icon="Search" title="Localizar e substituir (Ctrl+F)"></button>
+          <button data-act="save" data-icon="Save" title="Salvar (Ctrl+S)"></button>
+          <span class="sep"></span>
+          <button data-menu="export" data-icon="Share" title="Exportar documento"><span>Exportar</span></button>
+        </div>
+      </header>
+      <div id="editor"></div>
+      <button id="exitFocus" data-act="leaveFocus" data-icon="Minimize" title="Sair do foco (Esc ou F8)"></button>
+      <footer>
+        <span id="words"></span><span id="time"></span><span id="position"></span>
+        <button data-act="spell" data-icon="SpellCheck" title="Alternar corretor ortográfico de português do Brasil">PT-BR</button>
+        <button data-act="focus" data-icon="Scan" title="Realçar o trecho atual (F8)" aria-pressed="false">Foco</button>
+        <button data-act="source" data-icon="CodeXml" title="Exibir o código Markdown (Ctrl+/)" aria-pressed="false">Fonte</button>
+      </footer>
+    </main>
+  </div>
+  <div id="popup" role="menu" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <button id="saveIssue" data-act="saveAs" hidden>Falha ao salvar · Salvar como…</button>
+  <dialog id="dialog" aria-labelledby="dialogTitle">
+    <form method="dialog">
+      <h2 id="dialogTitle"></h2><div id="details"></div>
+      <div id="answers"></div>
+    </form>
+  </dialog>
+  <article id="printout" class="prose"></article>
+</body>
+</html>

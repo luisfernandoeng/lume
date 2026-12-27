@@ -1,0 +1,7 @@
+node_modules/
+dist/
+publicar/
+native/target/
+bin/
+obj/
+.recall/
