@@ -137,12 +137,12 @@ export function connectControls(run, handleSpelling) {
 }
 
 let timer
-export function toast(message) {
+export function toast(message,duration=3000) {
   clearTimeout(timer)
   const box=$('#toast')
   box.textContent=message
   box.hidden=false
-  timer=setTimeout(()=>box.hidden=true,3000)
+  timer=setTimeout(()=>box.hidden=true,duration)
 }
 export function dialog(title,details,buttons=[['ok','Entendi','primary']]) {
   const d=$('#dialog')

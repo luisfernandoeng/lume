@@ -54,6 +54,24 @@ fn read_state(path: &Path) -> AppResult<Value> {
     Ok(state)
 }
 
+fn has_draft(state: &Value) -> bool {
+    state["draft"].as_str().is_some_and(|s| !s.is_empty())
+}
+
+fn lock(path: &Path, create: bool) -> std::io::Result<File> {
+    File::options()
+        .read(true)
+        .write(true)
+        .create(create)
+        .truncate(false)
+        .share_mode(0)
+        .custom_flags(0x00200000)
+        .open(path.with_extension("lock"))
+}
+fn busy(e: &std::io::Error) -> bool {
+    matches!(e.raw_os_error(), Some(32 | 33))
+}
+
 impl Session {
     pub fn new(directory: PathBuf) -> Self {
         Self {
@@ -69,54 +87,82 @@ impl Session {
         if self.directory.symlink_metadata()?.file_attributes() & 0x400 != 0 {
             return Err("Pasta de sessões vinculada.".into());
         }
-        // Use the first unoccupied slot. A command-line file must never displace an
-        // unsaved draft, even if the original process is no longer running.
+        // A command-line file must never displace an unsaved draft. Without one,
+        // slot 0 comes first, then any draft left by a closed window.
+        let mut spare = None;
         for n in 0..256 {
-            let path = self.directory.join(format!("session-{n}.json"));
-            let guard = File::options()
-                .read(true)
-                .write(true)
-                .create(true)
-                .truncate(false)
-                .share_mode(0)
-                .custom_flags(0x00200000)
-                .open(path.with_extension("lock"));
-            let guard = match guard {
+            let path = self.slot_path(n);
+            let exists = path.try_exists()?;
+            if spare.is_some() && !exists {
+                continue;
+            }
+            let guard = match lock(&path, true) {
                 Ok(f) => f,
-                Err(e) if matches!(e.raw_os_error(), Some(32 | 33)) => continue,
+                Err(e) if spare.is_some() || busy(&e) => continue,
                 Err(e) => return Err(e.into()),
             };
-            if path.try_exists()? {
-                let Ok(state) = read_state(&path) else {
-                    warnings.push(format!(
-                        "A sessão {} está danificada e foi preservada.",
-                        n + 1
-                    ));
-                    continue;
-                };
-                if explicit && state["draft"].as_str().is_some_and(|s| !s.is_empty()) {
-                    if self.state["folder"].is_null() {
-                        self.state["folder"] = state["folder"].clone();
+            let mut state = None;
+            if exists {
+                state = read_state(&path).ok();
+                if state.is_none() {
+                    if spare.is_none() {
+                        warnings.push(format!(
+                            "A sessão {} está danificada e foi preservada.",
+                            n + 1
+                        ));
                     }
-                    warnings.push("Há um rascunho em outra sessão. Abra uma nova janela do Lume para recuperá-lo.".to_owned());
                     continue;
                 }
-                self.state = state;
-                self.synced = true;
             }
-            self.slot = Some(Slot {
+            let draft = state.as_ref().is_some_and(has_draft);
+            if explicit && draft {
+                if self.state["folder"].is_null() {
+                    self.state["folder"] = state.unwrap()["folder"].take();
+                }
+                continue;
+            }
+            let slot = Slot {
                 _guard: guard,
                 path,
-            });
-            return Ok(());
+            };
+            if explicit || draft || n == 0 {
+                spare = Some((slot, state));
+                break;
+            }
+            spare.get_or_insert((slot, state));
         }
-        Err("Todas as sessões estão ocupadas.".into())
+        let (slot, state) = spare.ok_or("Todas as sessões estão ocupadas.")?;
+        if let Some(state) = state {
+            self.state = state;
+            self.synced = true;
+        }
+        self.slot = Some(slot);
+        Ok(())
+    }
+
+    fn slot_path(&self, n: usize) -> PathBuf {
+        self.directory.join(format!("session-{n}.json"))
+    }
+
+    /// Whether a closed window left a draft that this one is not showing.
+    fn other_drafts(&self) -> bool {
+        (0..256).map(|n| self.slot_path(n)).any(|path| {
+            path.exists()
+                && self.slot.as_ref().is_none_or(|own| own.path != path)
+                && !lock(&path, false).is_err_and(|e| busy(&e))
+                && read_state(&path).is_ok_and(|state| has_draft(&state))
+        })
     }
 
     pub fn restore(&mut self, docs: &mut Documents, explicit: Option<&Path>) -> Value {
         let mut warnings = Vec::new();
         if let Err(e) = self.acquire(explicit.is_some(), &mut warnings) {
             warnings.push(format!("Não foi possível acessar os rascunhos locais. {e}"));
+        }
+        if self.other_drafts() {
+            warnings.push(
+                "Há outro rascunho guardado. Abra uma nova janela do Lume para recuperá-lo.".into(),
+            );
         }
         let mut folder = Value::Null;
         let mut doc = Value::Null;
@@ -292,6 +338,39 @@ mod tests {
         assert_eq!(one["cursor"], 5);
         assert_eq!(two["doc"]["text"], "Janela 2");
         drop(a);
+        Ok(())
+    }
+
+    #[test]
+    fn hidden_draft_is_announced_and_opens_in_the_next_window() -> AppResult<()> {
+        let dir = Fixture::new();
+        let file = dir.0.join("nota.md");
+        fs::write(&file, "Arquivo")?;
+        // Slot 0 keeps a draft, slot 1 a file and slot 2 another draft.
+        let (mut s0, d0, first) = dir.restore(None);
+        assert!(first["warning"].is_null());
+        let (mut s1, mut d1, _) = dir.restore(None);
+        let (mut s2, d2, _) = dir.restore(None);
+        s0.draft(&d0, "Primeiro", 1)?;
+        d1.open(&file)?;
+        s1.switched(&d1);
+        s2.draft(&d2, "Escondido", 1)?;
+        drop((s0, s1, s2));
+        let (a, _, one) = dir.restore(None);
+        assert_eq!(one["doc"]["text"], "Primeiro");
+        assert!(one["warning"].as_str().unwrap().contains("outro rascunho"));
+        let (b, _, two) = dir.restore(None);
+        assert_eq!(two["doc"]["text"], "Escondido");
+        // Every remaining draft is already open in a window.
+        assert!(two["warning"].is_null());
+        let (c, _, three) = dir.restore(None);
+        assert_eq!(three["doc"]["text"], "Arquivo");
+        assert!(three["warning"].is_null());
+        drop((a, b, c));
+        let (_d, _, explicit) = dir.restore(Some(&file));
+        assert_eq!(explicit["doc"]["text"], "Arquivo");
+        let warning = explicit["warning"].as_str().unwrap();
+        assert_eq!(warning.matches("rascunho").count(), 1);
         Ok(())
     }
 

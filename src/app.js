@@ -712,7 +712,7 @@ async function start() {
     book.index(folder).catch(e=>toast(e.message))
   }
   if(session && doc && !initial.warning) void rememberSession()
-  if(session && initial.warning) toast(initial.warning)
+  if(session && initial.warning) toast(initial.warning,10000)
   window.addEventListener('blur',()=>{if(dirty && !savePaused) void autosave.flush()})
   notify('loaded')
   if(error) await dialog('Não foi possível abrir o arquivo',error.message)
