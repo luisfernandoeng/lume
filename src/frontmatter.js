@@ -8,6 +8,8 @@ export function frontMatter(text) {
   if(!opening) return null
   const start=opening[0].length
   const inner=text.slice(start,matterLimit)
+  // A rule followed by a blank line is ordinary text, as in Pandoc.
+  if(/^[ \t]*\r?\n/.test(inner)) return null
   const close=/^(?:---|\.\.\.)[ \t]*(?=\r?$)/m.exec(inner)
   if(!close) return null
   const source=inner.slice(0,close.index)
@@ -36,6 +38,14 @@ export function properties(source) {
     }
     return {invalid:false,count:doc.contents?.items.length||0,tags:[...tags]}
   } catch {return invalid}
+}
+
+// The export may only leave out real properties, never the text of the note.
+export function omitted(text) {
+  const meta=frontMatter(text)
+  if(!meta) return null
+  const {invalid,count}=properties(meta.source)
+  return invalid || (!count && meta.source.trim()) ? null : meta
 }
 
 export const yamlSyntax={

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {parser,GFM} from '@lezer/markdown'
-import {frontMatter,properties,yamlSyntax} from '../src/frontmatter.js'
+import {frontMatter,omitted,properties,yamlSyntax} from '../src/frontmatter.js'
 import {scanNotes} from '../src/note-parser.js'
 import {noteTree} from '../src/note-tree.js'
 import {webAddress} from '../src/external.js'
@@ -37,4 +37,17 @@ test('a busca por pasta e nome tolera acentos e conserva o caminho real',()=>{
   assert.deepEqual(found.folders.map(f=>f.name),['Física'])
   assert.equal(found.folders[0].folders[0].files[0].relative,rows[2].relative)
   assert.deepEqual(noteTree(rows).files.map(f=>f.name),['Dia 2.md','Dia 10.md'])
+})
+test('uma régua seguida de linha em branco não esconde o texto da nota',()=>{
+  for(const eol of ['\n','\r\n']) {
+    const note=['---','','Obs: um','','dois','','---','','fim'].join(eol)
+    assert.equal(frontMatter(note),null)
+    assert.equal(omitted(note),null)
+    assert.notEqual(md.parse(note).topNode.firstChild.name,'FrontMatter')
+  }
+})
+test('a exportação só separa propriedades válidas',()=>{
+  for(const note of ['---\nTexto: x\n\nmais texto\n---\nfim','---\n# Título\n---\nfim','---\n# Título\ntexto\n---\nfim']) assert.equal(omitted(note),null)
+  assert.equal(omitted('---\ntitle: x\n\ntags: [a]\n---\nfim').source,'title: x\n\ntags: [a]\n')
+  assert.ok(omitted('---\n---\nfim'))
 })

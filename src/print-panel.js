@@ -1,7 +1,7 @@
 import { createElement, Check, FileDown, Maximize2, Minus, Plus, X } from 'lucide'
 import { setting, remember } from './bridge.js'
 import { models } from './print-core.js'
-import {frontMatter} from './frontmatter.js'
+import {omitted} from './frontmatter.js'
 import './print.css'
 
 function icon(glyph, size = 16) {
@@ -88,7 +88,7 @@ export function choosePrint({ kind, name, text, resolveImage }, renderBook) {
   const { signal } = controller
   const sheet = get('.ps-sheet')
   const confirm = get('#printConfirm')
-  const meta=frontMatter(text)
+  const meta=omitted(text)
   const include=get('.ps-props input')
   get('.ps-props').hidden=!meta
   let fields
@@ -96,6 +96,14 @@ export function choosePrint({ kind, name, text, resolveImage }, renderBook) {
     if(!fields || !result) return
     if(include.checked) result.book.querySelector('.paper-note').prepend(fields)
     else fields.remove()
+    feedback()
+  }
+  function feedback() {
+    const {missing}=result, notes=[]
+    if(meta?.source.trim() && !include.checked) notes.push('As propriedades do início da nota não entram no documento. Marque a opção para incluí-las.')
+    if(missing) notes.push(missing===1 ? 'Uma imagem indisponível será representada pela legenda.'
+      : missing+' imagens indisponíveis serão representadas pelas legendas.')
+    get('.ps-feedback').textContent=notes.join(' ')
   }
   const saved = setting('printPaper', 'classico')
   let model = models.some(([id]) => id === saved) ? saved : 'classico'
@@ -143,11 +151,7 @@ export function choosePrint({ kind, name, text, resolveImage }, renderBook) {
       sheet.append(result.book)
       get('.ps-progress').hidden = true
       sheet.hidden = false
-      if (result.missing) {
-        const message = result.missing === 1 ? 'Uma imagem indisponível será representada pela legenda.'
-          : result.missing + ' imagens indisponíveis serão representadas pelas legendas.'
-        get('.ps-feedback').textContent = message
-      }
+      feedback()
       await document.fonts.ready
       confirm.disabled = false
     } catch (error) {
