@@ -10,7 +10,7 @@ export const models = [
 
 const docExt = /\.(?:md|markdown|mdown|mkd|txt)$/i
 export const stem = file => file.replace(docExt, '') || file
-export const md = new MarkdownIt({ html: false, linkify: false }).use(tasks)
+export const md = new MarkdownIt({ html: false, linkify: false, breaks: true }).use(tasks)
   .use(katex, { trust: false, throwOnError: false, maxExpand: 500, maxSize: 12,
     delimiters: 'dollars', logger: () => 'ignore' })
 md.inline.ruler.disable('math_inline_dollar')

@@ -20,7 +20,7 @@ O painel reúne **Arquivos**, **Sumário** e **Conexões**. Selecione uma aba e 
 - `[[Nome da nota]]` abre outra nota. `[[Exercícios#Respostas|conferir respostas]]` aponta para uma seção e mostra um apelido. Quando duas notas têm o mesmo nome, indique uma subpasta. Um link para uma nota ausente oferece criá-la, após confirmação, em uma pasta já existente.
 - Clique em `#física` para filtrar as notas. Uma tag como `#movimento/uniforme` também aparece ao filtrar `#movimento`. O painel mostra links, referências recebidas e um mapa navegável dos vizinhos diretos.
 - O Lume lembra a pasta escolhida e reconstrói o índice em memória ao abri-la. Depois de alterar arquivos em outro programa, clique no ícone de atualizar ao lado do nome da pasta. O Lume não cria um banco de dados na pasta nem modifica as notas para indexá-las.
-- O botão **Exportar** e o atalho **Ctrl+P** abrem a prévia do documento atual inteiro, inclusive alterações ainda não salvas. Os modelos são **Clássico**, **Relatório**, **Livro**, **Técnico**, **Caderno** e **Revista**. A prévia é contínua. As quebras de página aparecem no PDF A4. As notas citadas ficam de fora e os links internos aparecem como texto.
+- O botão **Exportar** e o atalho **Ctrl+P** abrem a prévia do documento atual inteiro, inclusive alterações ainda não salvas. Os modelos são **Clássico**, **Relatório**, **Livro**, **Técnico**, **Caderno** e **Revista**. A prévia é contínua. As quebras de página aparecem no PDF A4. Quebras de linha simples são mantidas no PDF e no HTML. As notas citadas ficam de fora e os links internos aparecem como texto.
 
 ## Escrita e revisão
 

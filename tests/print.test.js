@@ -41,3 +41,8 @@ test('o limite de memória interrompe a exportação sem criar um arquivo parcia
   add('html', 1000)
   assert.throws(() => add('html', 1024 ** 3), /Nenhum arquivo foi gerado/)
 })
+
+test('quebras de linha simples aparecem como no editor, sem alterar código e fórmulas', () => {
+  assert.match(md.render('linha 1\nlinha 2'), /linha 1<br>\nlinha 2/)
+  assert.doesNotMatch(md.render('```\na\nb\n```\n\n$$\nx\n+ y\n$$'), /<br>/)
+})
