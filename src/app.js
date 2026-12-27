@@ -403,7 +403,12 @@ async function setFolder(op) {
   if(!result) return false
   folder=result
   currentRelative=relativeFor(file.path,folder)
-  if(op==='folder') {tagFilter=null;$('#filter').value=''}
+  if(op==='folder') {
+    tagFilter=null;$('#filter').value=''
+    // The open folder is the limit for images above the note.
+    resolveImage=imageResolver()
+    view.dispatch({effects:visual.reconfigure(display())})
+  }
   syncActive()
   // Index in the background. Opening a note never waits for the other files.
   book.index(folder).catch(error=>toast(error.message))

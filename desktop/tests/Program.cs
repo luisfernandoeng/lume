@@ -125,6 +125,19 @@ try
     Check(uri == "data:image/png;base64,iVBORw==", "Imagem local");
     foreach (var src in new[] { "https://example.org/imagem.png", img, "../anexos/meu arquivo.png", "..%2fanexos/meu arquivo.png", "Atenção.md", "anexos/meu arquivo.png:stream" })
         Check(Documents.Image(copy, src) == null, "Caminho de imagem recusado");
+    foreach (var src in new[] { "../anexos/meu arquivo.png", "..%2fanexos/./meu arquivo.png" })
+        Check(Documents.Image(note, src, root) == uri, "Imagem acima da nota, dentro da pasta aberta");
+    Check(Documents.Image(note, "../anexos/meu arquivo.png") == null, "Sem pasta aberta, a nota é o limite");
+    foreach (var src in new[] { $"../../{dir.Name}/anexos/meu arquivo.png", "/anexos/meu arquivo.png" })
+        Check(Documents.Image(note, src, root) == null, "Imagem fora da pasta aberta");
+    foreach (var relative in new[] { "nova/CON.md", "nova/x.txt", "1/2/3/4/5/6/7/8/9/x.md" })
+        Fails(() => files.CreateNote(relative), "Criação inválida em pasta nova: " + relative);
+    Check(!Directory.Exists(Path.Combine(root, "nova")) && !Directory.Exists(Path.Combine(root, "1")),
+        "Caminho inválido não cria pastas");
+    files.CreateNote("nova/dentro/nota.md");
+    Check(File.Exists(Path.Combine(root, "nova", "dentro", "nota.md")), "Criação de pastas da nota");
+    Directory.Delete(Path.Combine(root, "nova"), true);
+    files.Open(note);
     File.Delete(note);
     Fails(() => files.Save(note, "restaurar"), "Arquivo removido fora do editor");
     files.New();

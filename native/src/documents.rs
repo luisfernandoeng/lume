@@ -102,6 +102,19 @@ fn child(root: &Path, relative: &str, creating: bool) -> AppResult<PathBuf> {
     Ok(path)
 }
 
+// Directory names from root down to dir, or None if dir lies outside root.
+fn inside(root: &Path, dir: &Path) -> Option<Vec<String>> {
+    let fold = |p: std::path::Component| p.as_os_str().to_string_lossy().to_lowercase();
+    let mut rest = dir.components();
+    for part in root.components() {
+        if fold(rest.next()?) != fold(part) {
+            return None;
+        }
+    }
+    rest.map(|p| p.as_os_str().to_str().map(String::from))
+        .collect()
+}
+
 const CONFLICT: &str = "O arquivo foi removido ou alterado fora do Lume. Use Salvar como.";
 
 // Keep this handle alive through ReplaceFileW or the pre-restore snapshot.
@@ -399,14 +412,26 @@ impl Documents {
         ))
     }
     pub fn create(&mut self, relative: &str) -> AppResult<Value> {
-        let path = child(
-            self.root.as_deref().ok_or("Abra uma pasta.")?,
-            relative,
-            true,
-        )?;
-        if extension(&path) != "md" {
+        let root = self.root.as_deref().ok_or("Abra uma pasta.")?;
+        // Validate everything first, so a refused name never leaves folders behind.
+        let parts: Vec<_> = relative.split('/').collect();
+        if !parts.iter().all(|part| safe_name(part)) {
+            return Err("Nome ou caminho inválido.".into());
+        }
+        if extension(Path::new(relative)) != "md" {
             return Err("A nova nota precisa da extensão .md.".into());
         }
+        if parts.len() > 9 {
+            return Err("Use no máximo 8 níveis de pastas.".into());
+        }
+        for depth in 1..parts.len() {
+            let folder = child(root, &parts[..depth].join("/"), true)?;
+            match fs::create_dir(&folder) {
+                Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => return Err(e.into()),
+                _ => {}
+            }
+        }
+        let path = child(root, relative, true)?;
         let title = path
             .file_stem()
             .and_then(|s| s.to_str())
@@ -434,11 +459,23 @@ impl Documents {
         let decoded = percent_encoding::percent_decode_str(src)
             .decode_utf8()?
             .replace('\\', "/");
-        let path = child(
-            note.parent().ok_or("Sem pasta")?,
-            decoded.trim_start_matches("./"),
-            false,
-        )?;
+        // A note may use images from anywhere in the open folder, but not above it.
+        let folder = note.parent().ok_or("Sem pasta")?;
+        let (limit, mut parts) = self
+            .root
+            .as_deref()
+            .and_then(|root| Some((root, inside(root, folder)?)))
+            .unwrap_or((folder, Vec::new()));
+        for part in decoded.split('/') {
+            match part {
+                "." => {}
+                ".." => {
+                    parts.pop().ok_or("Imagem fora da pasta aberta.")?;
+                }
+                _ => parts.push(part.into()),
+            }
+        }
+        let path = child(limit, &parts.join("/"), false)?;
         let mime = match extension(&path).as_str() {
             "png" => "png",
             "jpeg" | "jpg" => "jpeg",
@@ -561,6 +598,53 @@ mod tests {
             fs::remove_file(dir.join(name))?
         }
         fs::remove_dir(dir)?;
+        Ok(())
+    }
+
+    #[test]
+    fn images_may_climb_only_within_the_open_folder() -> AppResult<()> {
+        let scratch = crate::history::Scratch::new();
+        let root = scratch.0.join("Caderno");
+        fs::create_dir_all(root.join("a/b"))?;
+        for file in [scratch.0.join("fora.png"), root.join("foto.png")] {
+            fs::write(file, [0x89, 0x50, 0x4E, 0x47])?;
+        }
+        let note = root.join("a/b/nota.md");
+        fs::write(&note, "nota")?;
+        let mut docs = Documents::default();
+        docs.open(&note)?;
+        assert!(docs.image(None, "../../foto.png").is_err());
+        docs.list(&root)?;
+        for src in ["../../foto.png", "%2e%2e/..\\foto.png", "./.././../a/../foto.png"] {
+            assert_eq!(docs.image(None, src)?, "data:image/png;base64,iVBORw==");
+        }
+        assert_eq!(
+            docs.image(Some("a/b/nota.md"), "../../foto.png")?,
+            "data:image/png;base64,iVBORw=="
+        );
+        for src in ["../../../fora.png", "../../../Caderno/foto.png", "/foto.png", "C:/foto.png"] {
+            assert!(docs.image(None, src).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn new_notes_create_missing_folders_after_validation() -> AppResult<()> {
+        let scratch = crate::history::Scratch::new();
+        let root = scratch.0.join("Caderno");
+        fs::create_dir_all(&root)?;
+        let mut docs = Documents::default();
+        docs.list(&root)?;
+        for invalid in ["nova/CON.md", "nova/../x.md", "nova/x.txt", "nova/a//x.md", "1/2/3/4/5/6/7/8/9/x.md"] {
+            assert!(docs.create(invalid).is_err());
+        }
+        assert_eq!(fs::read_dir(&root)?.count(), 0);
+        docs.create("um/dois/nota.md")?;
+        docs.create("um/outra.md")?;
+        docs.create("1/2/3/4/5/6/7/8/x.md")?;
+        assert_eq!(docs.read("um/dois/nota.md")?, "# nota\n\n");
+        docs.list(&root)?;
+        assert!(docs.listed("1/2/3/4/5/6/7/8/x.md").is_ok());
         Ok(())
     }
 }

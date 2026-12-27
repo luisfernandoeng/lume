@@ -214,7 +214,8 @@ internal sealed class MainWindow : Form
                     string? path = request.TryGetProperty("relative", out var note) && note.GetString() is string relative
                         ? documents.Listed(relative) : documents.Current;
                     string src = request.GetProperty("src").GetString()!;
-                    value = await Task.Run(() => Documents.Image(path, src));
+                    string? root = documents.Root;
+                    value = await Task.Run(() => Documents.Image(path, src, root));
                     break;
                 case "read":
                     // Background indexing must not block editing or another index request.

@@ -19,6 +19,7 @@ internal sealed partial class Documents
     // Background reads capture one immutable snapshot, even during a refresh.
     private sealed record FolderIndex(string Root, HashSet<string> Files);
     private volatile FolderIndex? folder;
+    internal string? Root => folder?.Root;
     private FolderIndex Selected => folder ?? throw new IOException("Abra uma pasta primeiro.");
 
     static byte[] ReadLimited(string path, int limit)
@@ -217,28 +218,48 @@ internal sealed partial class Documents
     internal object CreateNote(string relative)
     {
         var snapshot = Selected;
-        var path = Child(snapshot.Root, relative, true);
-        if (!Path.GetExtension(path).Equals(".md", StringComparison.OrdinalIgnoreCase))
+        // Validate everything first, so a refused name never leaves folders behind.
+        var parts = relative.Split('/');
+        if (!parts.All(ValidPart)) throw new IOException("Nome ou caminho inválido.");
+        if (!Path.GetExtension(relative).Equals(".md", StringComparison.OrdinalIgnoreCase))
             throw new IOException("A nova nota precisa da extensão .md.");
-        var title = Path.GetFileNameWithoutExtension(path);
+        var title = Path.GetFileNameWithoutExtension(relative);
         if (string.IsNullOrWhiteSpace(title)) throw new IOException("O título está vazio.");
+        if (parts.Length > 9) throw new IOException("Use no máximo 8 níveis de pastas.");
+        for (var depth = 1; depth < parts.Length; depth++)
+            Directory.CreateDirectory(Child(snapshot.Root, string.Join('/', parts[..depth]), true));
+        var path = Child(snapshot.Root, relative, true);
         AtomicWrite(path, temp => File.WriteAllText(temp, $"# {title}\n\n", Utf8), createOnly: true);
         var next = new HashSet<string>(snapshot.Files, snapshot.Files.Comparer) { relative };
         folder = new(snapshot.Root, next);
         return OpenRelative(relative);
     }
 
-    internal static string? Image(string? document, string source)
+    internal static string? Image(string? document, string source, string? root = null)
     {
         if (document == null || string.IsNullOrWhiteSpace(source) || source.Length > 2048) return null;
         try
         {
             var relative = Uri.UnescapeDataString(source).Replace('/', '\\');
             if (Path.IsPathRooted(relative) || relative.Contains(':')) return null;
+            // A note may use images from anywhere in the open folder, but not above it.
             var path = Path.GetDirectoryName(document)!;
+            var parts = new List<string>();
+            var inside = root == null ? ".." : Path.GetRelativePath(root, path);
+            if (inside.Split('\\')[0] != ".." && !Path.IsPathRooted(inside))
+            {
+                path = root!;
+                if (inside != ".") parts.AddRange(inside.Split('\\'));
+            }
             foreach (var part in relative.Split('\\', StringSplitOptions.RemoveEmptyEntries))
             {
                 if (part == ".") continue;
+                if (part != "..") parts.Add(part);
+                else if (parts.Count == 0) return null;
+                else parts.RemoveAt(parts.Count - 1);
+            }
+            foreach (var part in parts)
+            {
                 if (part.EndsWith('.') || part.EndsWith(' ') || part.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
                     return null;
                 path = Path.Combine(path, part);
