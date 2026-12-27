@@ -14,9 +14,11 @@ Editor de Markdown leve e local para Windows. Escreva com o texto já formatado,
 
 ## Instalar
 
-Baixe o instalador em [Releases](../../releases) e execute. O Lume requer Windows x64 com o Microsoft Edge WebView2 Runtime, já presente no Windows 11. O instalador não tem assinatura digital, então o Windows pode exibir um aviso do SmartScreen.
+Baixe o ZIP portátil em [Releases](../../releases), extraia a pasta inteira e abra **Lume.exe**. Mantenha **WebView2Loader.dll** ao lado dele. O Lume requer Windows x64 com o Microsoft Edge WebView2 Runtime, já presente no Windows 11. O programa não tem assinatura digital, então o Windows pode exibir um aviso do SmartScreen.
 
-Para associar `.md`, deixe marcada a opção **Escolher o Lume para .md em Aplicativos padrão**, escolha a extensão e confirme o Lume no Windows. Veja [como instalar e remover](installer/README.md).
+Para abrir notas com o Lume, clique com o botão direito em um arquivo `.md`, use **Abrir com → Escolher outro aplicativo** e selecione **Lume.exe**.
+
+O instalador está temporariamente fora do ar porque o Microsoft Defender o detecta como suspeito. Acreditamos em um falso positivo, ainda sem confirmação da Microsoft. As instruções para gerá-lo continuam em [installer](installer/README.md).
 
 ## Primeiros passos
 
