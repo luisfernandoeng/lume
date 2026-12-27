@@ -2,6 +2,7 @@
   "name": "lume-markdown",
   "version": "0.4.2",
   "description": "Editor de Markdown para Windows com prévia integrada",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {

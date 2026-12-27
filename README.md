@@ -1,6 +1,24 @@
-# Lume 0.4.2
+# Lume
 
-Editor local de Markdown para Windows x64. Abra **Lume-0.4.2-Setup-x64.exe** e siga a instalação. Para associar `.md`, deixe marcada a opção **Escolher o Lume para .md em Aplicativos padrão**, escolha a extensão e confirme o Lume no Windows. Veja [como instalar e remover](installer/README.md). Para usar a edição portátil, extraia o ZIP e mantenha **Lume.exe** e **WebView2Loader.dll** juntos.
+Editor de Markdown leve e local para Windows. Escreva com o texto já formatado, conecte suas notas e exporte em PDF ou HTML, sem conta nem nuvem.
+
+![Lume com uma nota de física, fórmulas, tabela e o painel de conexões](docs/lume.png)
+
+- Prévia enquanto você escreve, com tabelas, tarefas, imagens e fórmulas KaTeX
+- Vínculos `[[entre notas]]`, `#tags` e mapa de conexões
+- Exportação em PDF e HTML com seis modelos
+- Salvamento automático, recuperação de rascunhos e histórico diário
+- Corretor ortográfico em português do Brasil que funciona sem internet
+- Doze temas e modo de foco
+- Suas notas continuam sendo arquivos `.md` comuns
+
+## Instalar
+
+Baixe o instalador em [Releases](../../releases) e execute. O Lume requer Windows x64 com o Microsoft Edge WebView2 Runtime, já presente no Windows 11. O instalador não tem assinatura digital, então o Windows pode exibir um aviso do SmartScreen.
+
+Para associar `.md`, deixe marcada a opção **Escolher o Lume para .md em Aplicativos padrão**, escolha a extensão e confirme o Lume no Windows. Veja [como instalar e remover](installer/README.md).
+
+## Primeiros passos
 
 Na primeira abertura, o guia mostra como começar uma nota, conectar assuntos e exportar o documento. Use as setas ou **Avançar**. **Esc** pula o guia. Para revê-lo, clique no nome do documento e escolha **Guia rápido**. A opção **Primeiras notas** abre o tutorial em Markdown. Nas aberturas seguintes, o Lume retoma sua pasta, nota e posição do cursor. Você também pode soltar um arquivo sobre o ícone do programa no Explorador do Windows.
 
@@ -17,16 +35,16 @@ No menu do nome do arquivo, escolha **Escolher tema**. Há quatro temas próprio
 O painel reúne **Arquivos**, **Sumário** e **Conexões**. Selecione uma aba e use as setas laterais para alternar. Em **Arquivos**, expanda as subpastas ou digite partes do nome e do caminho, mesmo sem acentos. Clique no nome da pasta para trocar. Em **Conexões**, clique nos títulos para recolher ou expandir as seções.
 
 - Digite `[[` para sugerir notas ou `#` para sugerir tags. **Ctrl+Espaço** reabre as sugestões. **Enter** e **Tab** completam. **Alt+clique** edita a marcação.
-- `[[Nome da nota]]` abre outra nota. `[[Exercícios#Respostas|conferir respostas]]` aponta para uma seção e mostra um apelido. Quando duas notas têm o mesmo nome, indique uma subpasta. Um link para uma nota ausente oferece criá-la, após confirmação, em uma pasta já existente.
+- `[[Nome da nota]]` abre outra nota. `[[Exercícios#Respostas|conferir respostas]]` aponta para uma seção e mostra um apelido. Quando duas notas têm o mesmo nome, indique uma subpasta. Um link para uma nota ausente oferece criá-la, após confirmação. As pastas que faltarem também são criadas.
 - Clique em `#física` para filtrar as notas. Uma tag como `#movimento/uniforme` também aparece ao filtrar `#movimento`. O painel mostra links, referências recebidas e um mapa navegável dos vizinhos diretos.
 - O Lume lembra a pasta escolhida e reconstrói o índice em memória ao abri-la. Depois de alterar arquivos em outro programa, clique no ícone de atualizar ao lado do nome da pasta. O Lume não cria um banco de dados na pasta nem modifica as notas para indexá-las.
-- O botão **Exportar** e o atalho **Ctrl+P** abrem a prévia do documento atual inteiro, inclusive alterações ainda não salvas. Os modelos são **Clássico**, **Relatório**, **Livro**, **Técnico**, **Caderno** e **Revista**. A prévia é contínua. As quebras de página aparecem no PDF A4. Quebras de linha simples são mantidas no PDF e no HTML. As notas citadas ficam de fora e os links internos aparecem como texto.
+- O botão **Exportar** e o atalho **Ctrl+P** abrem a prévia do documento atual inteiro, inclusive alterações ainda não salvas. Os modelos são **Clássico**, **Relatório**, **Livro**, **Técnico**, **Caderno** e **Revista**. A prévia é contínua. As quebras de página aparecem no PDF A4. Quebras de linha simples são mantidas no PDF e no HTML. As notas citadas ficam de fora e os vínculos `[[...]]` aparecem como texto. No HTML, `[texto](#título)` leva ao título correspondente.
 
 ## Escrita e revisão
 
 - A barra de título usa as cores do tema no Windows 11. Versões do Windows sem suporte às cores da moldura usam a aparência nativa disponível.
 - Clique no texto de um link Markdown para abrir um endereço HTTP ou HTTPS no navegador padrão. **Alt+clique** permite editar a marcação. Links com credenciais e outros protocolos ficam inativos.
-- Um cabeçalho YAML no início da nota, delimitado por `---` e encerrado por `---` ou `...`, aparece como **Propriedades**. Clique para editar diretamente o texto e mova o cursor para o corpo para recolher. O reconhecimento usa os primeiros 256 mil caracteres. As listas simples `tags` e `tag` alimentam o painel. O Lume preserva o texto original e ignora essas propriedades no sumário e na revisão ortográfica. A exportação inclui o corpo da nota. Marque **Incluir propriedades YAML** para exportar também os metadados.
+- Um cabeçalho YAML no início da nota, delimitado por `---` e encerrado por `---` ou `...`, aparece como **Propriedades**. Clique para editar diretamente o texto e mova o cursor para o corpo para recolher. O reconhecimento usa os primeiros 256 mil caracteres. As listas simples `tags` e `tag` alimentam o painel. O Lume preserva o texto original e ignora essas propriedades no sumário e na revisão ortográfica. Uma linha em branco logo após o primeiro `---` indica texto comum. A exportação inclui o corpo da nota. Marque **Incluir propriedades YAML** para exportar também os metadados.
 
 - **Modo visual** mostra o texto formatado enquanto você escreve. Ao editar, as marcas do trecho ativo aparecem. A opção **Fonte** exibe todo o Markdown. Alterne com **Ctrl+/**.
 - O tema, o tamanho do texto, o estado do corretor, o modelo de exportação e as preferências das barras ficam salvos no perfil local do WebView2.
@@ -89,5 +107,8 @@ Também está incluída a alternativa C# em `desktop`. Para construir essa varia
 | native/ | Janela Win32, arquivos, PDF e integração WebView2 em Rust |
 | tests/ e desktop/tests/ | Testes de edição, matemática, ortografia, índice, impressão e arquivos |
 
-Este projeto foi escrito de forma independente. Os créditos das dependências estão em **Sobre o Lume** no menu do documento e em `dist/TERCEIROS.txt` gerado pelo build, além de `native/THIRD-PARTY.txt`. Este pacote é para desenvolvimento local. O código próprio não recebeu licença pública de distribuição.
+## Licença
 
+O Lume é software livre sob a [GNU General Public License 3.0](LICENSE). Você pode usar, estudar, modificar e redistribuir. Versões modificadas que forem distribuídas precisam manter a mesma licença e oferecer o código.
+
+As dependências têm licenças próprias. Os créditos estão em **Sobre o Lume** no menu do documento, em `dist/TERCEIROS.txt`, gerado pelo build, e em [native/THIRD-PARTY.txt](native/THIRD-PARTY.txt). As licenças dos temas adaptados estão em `themes`.

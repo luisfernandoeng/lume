@@ -1,0 +1,3 @@
+# Mantém os bytes originais: há arquivos com finais de linha do Windows.
+* -text
+packed/** binary linguist-generated

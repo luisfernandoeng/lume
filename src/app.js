@@ -601,8 +601,8 @@ async function run(action,value) {
       case 'about': {
         const body=element('div')
         const notes=element('details')
-        notes.append(element('summary','Créditos e licenças de terceiros'),element('pre',await request('notices')))
-        body.append(element('p','Editor local de Markdown para Windows. Inclui CodeMirror, KaTeX, Hunspell, o dicionário brasileiro VERO e paletas adaptadas de Catppuccin e Tokyo Night.'),notes)
+        notes.append(element('summary','Licença do Lume, créditos e licenças de terceiros'),element('pre',await request('notices')))
+        body.append(element('p','Editor local de Markdown para Windows. Software livre sob a GNU GPL 3.0, sem garantias. Inclui CodeMirror, KaTeX, Hunspell, o dicionário brasileiro VERO e paletas adaptadas de Catppuccin e Tokyo Night.'),notes)
         await dialog('Lume 0.4.2',body)
         break
       }

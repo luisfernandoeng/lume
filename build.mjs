@@ -23,7 +23,7 @@ await copyFile('assets/lume.svg', 'dist/lume.svg')
 
 const packages = new Set(Object.keys(result.metafile.inputs)
   .map(name => name.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/)?.[1]).filter(Boolean))
-const notices = []
+const notices = [await readFile('LICENSE','utf8')]
 notices.push('Núcleo Hunspell usado por hunspell-asm 4.0.2\nhttps://github.com/hunspell/hunspell\n'+
   await readFile('desktop/third-party/Hunspell/license.hunspell','utf8'))
 notices.push('Dicionário VERO distribuído em dictionary-pt 4.0.0\nhttps://registry.npmjs.org/dictionary-pt/-/dictionary-pt-4.0.0.tgz')
